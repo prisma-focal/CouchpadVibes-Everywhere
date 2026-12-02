@@ -1,0 +1,12 @@
+# build output
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+server/__pycache__/
+server/Vibekeys.apk
+dist/
+
+# signing key: back it up, never commit it (needed to ship updates of the app)
+android/keystore.properties
+android/*.jks
