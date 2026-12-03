@@ -64,20 +64,24 @@
 
 ## 🚀 Get started
 
-**1. On the PC**: install [Python 3.8+](https://www.python.org/downloads/), download this repo
-(**Code → Download ZIP**) and double-click **`server/CouchpadVibesServer.pyw`**.
-Click **Allow through firewall** once. Tick **Start with Windows** if you want it always ready.
+<p align="center">
+  <a href="https://github.com/prisma-focal/CouchpadVibes-Everywhere/releases/latest/download/CouchpadVibes.apk"><img alt="Download the Android app" src="https://img.shields.io/badge/Download-Android%20app%20(APK)-7C5CFF?style=for-the-badge&logo=android&logoColor=white"></a>
+  &nbsp;
+  <a href="https://github.com/prisma-focal/CouchpadVibes-Everywhere/releases/latest/download/CouchpadVibesServer.pyw"><img alt="Download the Windows server" src="https://img.shields.io/badge/Download-Windows%20server-4CC2FF?style=for-the-badge&logo=windows&logoColor=white"></a>
+</p>
 
-**2. Get the app**: download `CouchpadVibes.apk` from
-[**Releases**](https://github.com/prisma-focal/CouchpadVibes-Everywhere/releases/latest), or build it yourself with one command:
+**1. On the PC**: install [Python 3.8+](https://www.python.org/downloads/), download the
+[**Windows server**](https://github.com/prisma-focal/CouchpadVibes-Everywhere/releases/latest/download/CouchpadVibesServer.pyw)
+and double-click **`CouchpadVibesServer.pyw`**. Click **Allow through firewall** once.
+Tick **Start with Windows** if you want it always ready.
 
-```powershell
-powershell -ExecutionPolicy Bypass -File .\build-android.ps1
-```
+**2. On the phone**: download the
+[**Android app**](https://github.com/prisma-focal/CouchpadVibes-Everywhere/releases/latest/download/CouchpadVibes.apk)
+and open it (allow installing from your browser if asked).
 
-<sub>The build script installs Java and the Android SDK if needed (you accept Google's SDK license once), then
-puts the APK next to the server. The server then offers it to phones: open <code>http://&lt;PC address&gt;:47800</code>
-in the phone's browser and tap <b>Download</b>.</sub>
+<sub>Prefer to build it yourself? <code>powershell -ExecutionPolicy Bypass -File .\build-android.ps1</code> installs Java and
+the Android SDK if needed (you accept Google's SDK license once), builds the APK and puts it next to the server, which
+then offers it to phones at <code>http://&lt;PC address&gt;:47800</code>.</sub>
 
 **3. On the phone**: open **CouchpadVibes**, tap your PC and type the PIN shown on the PC. That's it. 🛋️
 
