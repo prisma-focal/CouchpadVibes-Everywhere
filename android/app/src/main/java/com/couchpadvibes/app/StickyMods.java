@@ -1,6 +1,6 @@
-package com.vibekeys.app;
+package com.couchpadvibes.app;
 
-import com.vibekeys.app.net.Connection;
+import com.couchpadvibes.app.net.Connection;
 
 import java.util.ArrayList;
 import java.util.HashMap;

@@ -1,4 +1,4 @@
-package com.vibekeys.app;
+package com.couchpadvibes.app;
 
 import android.content.Context;
 import android.content.Intent;
@@ -16,7 +16,7 @@ import java.util.Set;
  * home screen for one-tap connect.
  */
 final class Shortcuts {
-    static final String ACTION_CONNECT = "com.vibekeys.app.CONNECT";
+    static final String ACTION_CONNECT = "com.couchpadvibes.app.CONNECT";
     static final String EXTRA_HOST = "host";
     static final String EXTRA_PORT = "port";
     private static final int MAX_DYNAMIC = 4;
@@ -59,7 +59,7 @@ final class Shortcuts {
             sm.updateShortcuts(all); // refresh names on pinned home-screen shortcuts
             List<String> gone = new ArrayList<>();
             for (ShortcutInfo s : sm.getPinnedShortcuts()) if (!ids.contains(s.getId())) gone.add(s.getId());
-            if (!gone.isEmpty()) sm.disableShortcuts(gone, "This PC was removed from Vibekeys");
+            if (!gone.isEmpty()) sm.disableShortcuts(gone, "This PC was removed from CouchpadVibes");
             if (!all.isEmpty()) sm.enableShortcuts(new ArrayList<>(ids));
         } catch (RuntimeException ignored) {
             // rate limits or launcher quirks must never break the app

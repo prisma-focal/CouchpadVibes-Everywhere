@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """
-Vibekeys Server
-Lets the Vibekeys Android app act as a keyboard and touchpad for this Windows PC over Wi-Fi.
+CouchpadVibes Everywhere: Server
+Lets the CouchpadVibes Android app act as a keyboard and touchpad for this Windows PC over Wi-Fi.
 
 Standard library only. Double-click to run (opens a window), or:
-    python VibekeysServer.pyw --nogui       run without a window, log to the console
-    python VibekeysServer.pyw --minimized   start with the window minimized
-See ../PROTOCOL.md for the wire format.
+    python CouchpadVibesServer.pyw --nogui       run without a window, log to the console
+    python CouchpadVibesServer.pyw --minimized   start with the window minimized
+    python CouchpadVibesServer.pyw --demo        show the window with sample values (for screenshots)
+See ../docs/PROTOCOL.md for the wire format.
 """
 import base64
 import ctypes
@@ -25,17 +26,20 @@ import time
 import zlib
 from ctypes import wintypes
 
-APP = "Vibekeys"
-VERSION = "1.0"
+APP = "CouchpadVibes"
+APP_TITLE = "CouchpadVibes Everywhere"
+LEGACY_APP = "Vibekeys"  # the project's old name: settings, autostart and firewall rule are migrated
+VERSION = "1.2"
 DEFAULT_PORT = 47800
 DISCOVERY_PORT = 47801
 MAX_FAILURES = 8
 LOCKOUT_SECONDS = 300
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-APK_PATH = os.path.join(HERE, "Vibekeys.apk")
+APK_PATH = os.path.join(HERE, "CouchpadVibes.apk")
 CONF_DIR = os.path.join(os.environ.get("APPDATA") or HERE, APP)
 CONF_FILE = os.path.join(CONF_DIR, "settings.json")
+LEGACY_CONF_FILE = os.path.join(os.environ.get("APPDATA") or HERE, LEGACY_APP, "settings.json")
 PC_NAME = socket.gethostname()
 
 
@@ -200,8 +204,9 @@ class Settings:
         self.load()
 
     def load(self):
+        path = CONF_FILE if os.path.exists(CONF_FILE) or not os.path.exists(LEGACY_CONF_FILE) else LEGACY_CONF_FILE
         try:
-            with open(CONF_FILE, "r", encoding="utf-8") as f:
+            with open(path, "r", encoding="utf-8") as f:
                 d = json.load(f)
             self.pin = str(d.get("pin", ""))
             self.port = int(d.get("port", DEFAULT_PORT))
@@ -210,6 +215,8 @@ class Settings:
         if len(self.pin) != 6 or not self.pin.isdigit():
             self.pin = new_pin()
             self.save()
+        elif path != CONF_FILE:
+            self.save()  # keep the PIN from the old Vibekeys install so paired phones still work
 
     def save(self):
         try:
@@ -237,6 +244,21 @@ def get_autostart():
             return True
     except OSError:
         return False
+
+
+def migrate_legacy_autostart():
+    """An old 'Vibekeys' Run entry points at a file that no longer exists: replace it with ours."""
+    import winreg
+    try:
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, RUN_KEY, 0, winreg.KEY_ALL_ACCESS) as k:
+            winreg.QueryValueEx(k, LEGACY_APP)
+            winreg.DeleteValue(k, LEGACY_APP)
+    except OSError:
+        return
+    try:
+        set_autostart(True)
+    except OSError:
+        pass
 
 
 def set_autostart(on):
@@ -401,8 +423,10 @@ class Server:
                     return
                 time.sleep(0.2)
                 continue
-            if data.strip().startswith(b"VIBEKEYS_DISCOVER"):
-                reply = f"VIBEKEYS_SERVER 1 {self.settings.port} {b64(PC_NAME)}".encode()
+            word = data.strip().split(b" ")[0]
+            if word in (b"COUCHPAD_DISCOVER", b"VIBEKEYS_DISCOVER"):  # VIBEKEYS_*: app builds from before the rename
+                prefix = "COUCHPAD" if word == b"COUCHPAD_DISCOVER" else "VIBEKEYS"
+                reply = f"{prefix}_SERVER 1 {self.settings.port} {b64(PC_NAME)}".encode()
                 try:
                     self.udp.sendto(reply, addr)
                 except OSError:
@@ -449,7 +473,7 @@ class Server:
             if first.startswith(("GET ", "HEAD ")):
                 self._serve_http(first, readline, conn, ip)
                 return
-            if not first.startswith("VIBEKEYS"):
+            if not first.startswith(("COUCHPAD", "VIBEKEYS")):
                 return
             if self._locked(ip):
                 send("ERR locked")
@@ -522,28 +546,28 @@ class Server:
             conn.settimeout(60)
             conn.sendall(hdr if head else hdr + body)
 
-        if path.lower().startswith("/vibekeys.apk") and have_apk:
+        if path.lower().startswith("/couchpadvibes.apk") and have_apk:
             with open(APK_PATH, "rb") as f:
                 body = f.read()
             respond("application/vnd.android.package-archive", body,
-                    'Content-Disposition: attachment; filename="Vibekeys.apk"\r\n')
+                    'Content-Disposition: attachment; filename="CouchpadVibes.apk"\r\n')
             if not head:
                 self.on_log(f"Sent the Android app to {ip}")
             return
 
         import html
         if have_apk:
-            main = ("<a class=b href='/Vibekeys.apk'>Download the Android app</a>"
+            main = ("<a class=b href='/CouchpadVibes.apk'>Download the Android app</a>"
                     "<p>Open the downloaded file. If Android asks, allow installing apps from this browser.</p>")
         else:
-            main = ("<p>The app file <code>Vibekeys.apk</code> isn't next to the server yet. "
-                    "Build it, then put it in the same folder as <code>VibekeysServer.pyw</code>.</p>")
+            main = ("<p>The app file <code>CouchpadVibes.apk</code> isn't next to the server yet. "
+                    "Build it, then put it in the same folder as <code>CouchpadVibesServer.pyw</code>.</p>")
         page = ("<!doctype html><html><head><meta charset=utf-8>"
-                "<meta name=viewport content='width=device-width,initial-scale=1'><title>Vibekeys</title>"
+                "<meta name=viewport content='width=device-width,initial-scale=1'><title>CouchpadVibes Everywhere</title>"
                 "<style>body{font-family:system-ui,sans-serif;background:#14121c;color:#eee;padding:24px;line-height:1.5}"
                 "a.b{display:block;background:#7c5cff;color:#fff;text-align:center;padding:18px;border-radius:14px;"
                 "text-decoration:none;font-size:20px;margin:24px 0}code{background:#2a2638;padding:2px 6px;border-radius:6px}"
-                "</style></head><body><h1>Vibekeys</h1>" + main +
+                "</style></head><body><h1>CouchpadVibes Everywhere</h1>" + main +
                 f"<p>Then open the app, pick <b>{html.escape(PC_NAME)}</b> and enter the PIN shown on the PC.</p>"
                 "</body></html>")
         respond("text/html; charset=utf-8", page.encode("utf-8"))
@@ -584,9 +608,12 @@ NO_WINDOW = 0x08000000
 
 def firewall_rule_exists():
     try:
-        r = subprocess.run(["netsh", "advfirewall", "firewall", "show", "rule", f"name={APP} Server"],
-                           capture_output=True, creationflags=NO_WINDOW, timeout=10)
-        return r.returncode == 0
+        for name in (APP, LEGACY_APP):
+            r = subprocess.run(["netsh", "advfirewall", "firewall", "show", "rule", f"name={name} Server"],
+                               capture_output=True, creationflags=NO_WINDOW, timeout=10)
+            if r.returncode == 0:
+                return True
+        return False
     except (OSError, subprocess.SubprocessError):
         return None
 
@@ -594,7 +621,8 @@ def firewall_rule_exists():
 def add_firewall_rules(port):
     """Opens an elevated cmd (UAC prompt) that allows the server's ports through Windows Firewall."""
     progs = {sys.executable, pythonw_path()}
-    cmds = [f'netsh advfirewall firewall delete rule name="{APP} Server"']
+    cmds = [f'netsh advfirewall firewall delete rule name="{APP} Server"',
+            f'netsh advfirewall firewall delete rule name="{LEGACY_APP} Server"']
     for prog in progs:
         cmds.append(f'netsh advfirewall firewall add rule name="{APP} Server" dir=in action=allow '
                     f'program="{prog}" protocol=TCP localport={port} profile=any')
@@ -675,7 +703,7 @@ def write_ico(path, sizes=(16, 32, 48, 64, 128, 256)):
 BG, CARD, FG, DIM, ACCENT, GOOD, WARN = "#18161f", "#242130", "#ebe8f5", "#a09bb4", "#7c5cff", "#50d28c", "#ffa94d"
 
 
-def run_gui(start_minimized):
+def run_gui(start_minimized, demo=False):
     try:
         ctypes.windll.shcore.SetProcessDpiAwareness(1)
     except (AttributeError, OSError):
@@ -684,12 +712,26 @@ def run_gui(start_minimized):
     from tkinter import font as tkfont
 
     events = queue.Queue()
-    settings = Settings()
+    if demo:  # sample values only, nothing is opened on the network
+        class DemoSettings:
+            pin, port = "428913", DEFAULT_PORT
+            def save(self):
+                pass
+        settings, pc_name, addresses = DemoSettings(), "LIVING-ROOM-PC", lambda: ["192.168.1.42"]
+    else:
+        migrate_legacy_autostart()
+        settings, pc_name, addresses = Settings(), PC_NAME, local_addresses
     server = Server(settings, lambda m: events.put(("log", m)), lambda c: events.put(("clients", c)))
 
     root = tk.Tk()
-    root.title("Vibekeys Server")
+    root.title(f"{APP_TITLE} · Server")
     root.configure(bg=BG)
+    try:  # dark title bar to match the window (Windows 10 20H1+; ignored elsewhere)
+        root.update_idletasks()
+        hwnd = ctypes.windll.user32.GetParent(root.winfo_id())
+        ctypes.windll.dwmapi.DwmSetWindowAttribute(hwnd, 20, ctypes.byref(ctypes.c_int(1)), 4)
+    except (AttributeError, OSError):
+        pass
     icons = {}
     try:
         icons["idle"] = tk.PhotoImage(data=base64.b64encode(icon_png(48)).decode())
@@ -708,6 +750,12 @@ def run_gui(start_minimized):
     root.minsize(int(480 * scale), int(560 * scale))
     outer = tk.Frame(root, bg=BG, padx=14, pady=14)
     outer.pack(fill="both", expand=True)
+
+    head = tk.Frame(outer, bg=BG)
+    head.pack(fill="x", pady=(0, 12))
+    tk.Label(head, text="CouchpadVibes", bg=BG, fg=FG, font=("Segoe UI", 17, "bold")).pack(side="left")
+    tk.Label(head, text=" Everywhere", bg=BG, fg=ACCENT, font=("Segoe UI", 17, "bold")).pack(side="left")
+    tk.Label(head, text=f"v{VERSION}", bg=BG, fg=DIM, font=("Segoe UI", 9)).pack(side="right", anchor="s", pady=(0, 4))
 
     def card(title):
         fr = tk.Frame(outer, bg=CARD, padx=14, pady=10)
@@ -746,18 +794,18 @@ def run_gui(start_minimized):
 
     button(pin_row, "New PIN", regen_pin).pack(side="left", padx=16)
     show_pin()
-    label(c1, f"PC name: {PC_NAME}")
+    label(c1, f"PC name: {pc_name}")
     addr_label = label(c1)
     hint_label = label(c1, fg=DIM, font=("Segoe UI", 9))
 
     def refresh_addresses():
-        ips = local_addresses()
+        ips = addresses()
         if not ips:
             addr_label.configure(text="No network found. Connect this PC to Wi-Fi or Ethernet.")
             hint_label.configure(text="")
         else:
             addr_label.configure(text="Address: " + "   or   ".join(f"{ip}:{settings.port}" for ip in ips))
-            if os.path.exists(APK_PATH):
+            if demo or os.path.exists(APK_PATH):
                 hint_label.configure(text=f"No app on the phone yet? Open  http://{ips[0]}:{settings.port}  in the phone's browser to download it.")
             else:
                 hint_label.configure(text="Phone and PC must be on the same Wi-Fi. The app finds this PC by itself.")
@@ -771,6 +819,10 @@ def run_gui(start_minimized):
     row.pack(anchor="w", pady=(6, 0))
 
     def check_firewall():
+        if demo:
+            events.put(("fw", True))
+            return
+
         def work():
             ok = firewall_rule_exists()
             events.put(("fw", ok))
@@ -778,7 +830,7 @@ def run_gui(start_minimized):
 
     def fix_firewall():
         if add_firewall_rules(settings.port):
-            events.put(("log", "Asked Windows to allow Vibekeys through the firewall."))
+            events.put(("log", "Asked Windows to allow CouchpadVibes through the firewall."))
             root.after(4000, check_firewall)
         else:
             events.put(("log", "Firewall change was cancelled."))
@@ -788,9 +840,11 @@ def run_gui(start_minimized):
 
     # Options card
     c3 = card("Options")
-    auto_var = tk.BooleanVar(value=get_autostart())
+    auto_var = tk.BooleanVar(value=True if demo else get_autostart())
 
     def toggle_auto():
+        if demo:
+            return
         try:
             set_autostart(auto_var.get())
         except OSError as e:
@@ -840,10 +894,16 @@ def run_gui(start_minimized):
         root.after(100, pump)
 
     try:
-        server.start()
+        if demo:
+            for m in ("Listening on TCP port 47800", "Auto-discovery on UDP port 47801",
+                      "Connected: Pixel 8 (192.168.1.57)"):
+                events.put(("log", m))
+            events.put(("clients", ["Pixel 8 (192.168.1.57)"]))
+        else:
+            server.start()
         status_label.configure(text="Waiting for a phone...")
     except OSError as e:
-        status_label.configure(text=f"Port {settings.port} is busy. Is Vibekeys already running?", fg=WARN)
+        status_label.configure(text=f"Port {settings.port} is busy. Is CouchpadVibes already running?", fg=WARN)
         add_log(f"Could not open port {settings.port}: {e}")
 
     refresh_addresses()
@@ -862,6 +922,7 @@ def run_gui(start_minimized):
 
 def run_headless():
     settings = Settings()
+    migrate_legacy_autostart()
 
     def log(m):
         print(time.strftime("%H:%M:%S  ") + m, flush=True)
@@ -880,7 +941,7 @@ def _single_instance():
     """Returns False if another copy is already running."""
     kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
     kernel32.CreateMutexW.restype = wintypes.HANDLE
-    h = kernel32.CreateMutexW(None, False, "Local\\VibekeysServerSingleton")
+    h = kernel32.CreateMutexW(None, False, "Local\\CouchpadVibesServerSingleton")
     globals()["_mutex_handle"] = h
     return ctypes.get_last_error() != 183  # ERROR_ALREADY_EXISTS
 
@@ -896,9 +957,12 @@ def main():
     if "--nogui" in args:
         run_headless()
         return
+    if "--demo" in args:
+        run_gui(False, demo=True)
+        return
     if not _single_instance():
-        ctypes.windll.user32.MessageBoxW(None, "Vibekeys Server is already running.\nLook for its window in the taskbar.",
-                                         "Vibekeys", 0x40)
+        ctypes.windll.user32.MessageBoxW(None, "CouchpadVibes Server is already running.\nLook for its window in the taskbar.",
+                                         "CouchpadVibes", 0x40)
         return
     run_gui("--minimized" in args)
 

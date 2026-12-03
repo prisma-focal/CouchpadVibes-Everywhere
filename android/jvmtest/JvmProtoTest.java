@@ -1,5 +1,5 @@
-import com.vibekeys.app.net.Connection;
-import com.vibekeys.app.net.Discovery;
+import com.couchpadvibes.app.net.Connection;
+import com.couchpadvibes.app.net.Discovery;
 
 import java.awt.MouseInfo;
 import java.awt.Point;
@@ -11,7 +11,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-/** Runs the Android app's networking classes on a desktop JVM against a live VibekeysServer. */
+/** Runs the Android app's networking classes on a desktop JVM against a live CouchpadVibesServer. */
 public class JvmProtoTest {
     static int passed = 0;
 
@@ -22,7 +22,7 @@ public class JvmProtoTest {
     }
 
     public static void main(String[] a) throws Exception {
-        String json = new String(Files.readAllBytes(Paths.get(System.getenv("APPDATA"), "Vibekeys", "settings.json")));
+        String json = new String(Files.readAllBytes(Paths.get(System.getenv("APPDATA"), "CouchpadVibes", "settings.json")));
         Matcher m = Pattern.compile("\"pin\"\\s*:\\s*\"(\\d{6})\"").matcher(json);
         m.find();
         String pin = m.group(1);

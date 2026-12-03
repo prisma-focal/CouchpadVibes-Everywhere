@@ -1,4 +1,4 @@
-package com.vibekeys.app;
+package com.couchpadvibes.app;
 
 import android.content.Context;
 import android.graphics.Canvas;
@@ -10,7 +10,7 @@ import android.view.HapticFeedbackConstants;
 import android.view.MotionEvent;
 import android.view.View;
 
-import com.vibekeys.app.net.Connection;
+import com.couchpadvibes.app.net.Connection;
 
 import java.util.ArrayList;
 import java.util.List;

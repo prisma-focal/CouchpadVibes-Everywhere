@@ -4,7 +4,7 @@ android/build/
 android/app/build/
 android/local.properties
 server/__pycache__/
-server/Vibekeys.apk
+*.apk
 dist/
 
 # signing key: back it up, never commit it (needed to ship updates of the app)

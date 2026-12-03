@@ -1,4 +1,4 @@
-package com.vibekeys.app;
+package com.couchpadvibes.app;
 
 import android.app.Activity;
 import android.content.Context;
@@ -30,8 +30,8 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import com.vibekeys.app.net.Connection;
-import com.vibekeys.app.net.Proto;
+import com.couchpadvibes.app.net.Connection;
+import com.couchpadvibes.app.net.Proto;
 
 import java.util.ArrayList;
 import java.util.List;

@@ -1,4 +1,4 @@
-package com.vibekeys.app;
+package com.couchpadvibes.app;
 
 import android.view.KeyEvent;
 

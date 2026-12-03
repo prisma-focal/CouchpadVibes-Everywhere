@@ -1,4 +1,4 @@
-package com.vibekeys.app.net;
+package com.couchpadvibes.app.net;
 
 import java.io.IOException;
 import java.net.DatagramPacket;
@@ -16,7 +16,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-/** Finds Vibekeys servers on the local network with a UDP broadcast. Pure Java; call off the UI thread. */
+/** Finds CouchpadVibes servers on the local network with a UDP broadcast. Pure Java; call off the UI thread. */
 public final class Discovery {
 
     public static final class Found {
@@ -35,7 +35,7 @@ public final class Discovery {
 
     public static List<Found> scan(int timeoutMs) throws IOException {
         Map<String, Found> found = new LinkedHashMap<>();
-        byte[] msg = "VIBEKEYS_DISCOVER 1".getBytes(StandardCharsets.UTF_8);
+        byte[] msg = "COUCHPAD_DISCOVER 1".getBytes(StandardCharsets.UTF_8);
         Set<InetAddress> targets = broadcastAddresses();
         targets.add(InetAddress.getByName("255.255.255.255"));
 
@@ -62,7 +62,7 @@ public final class Discovery {
                     ds.receive(p);
                     String s = new String(p.getData(), 0, p.getLength(), StandardCharsets.UTF_8).trim();
                     String[] parts = s.split(" ");
-                    if (parts.length >= 4 && parts[0].equals("VIBEKEYS_SERVER")) {
+                    if (parts.length >= 4 && parts[0].equals("COUCHPAD_SERVER")) {
                         String ip = p.getAddress().getHostAddress();
                         int port;
                         try {

@@ -1,113 +1,161 @@
-# Vibekeys
+<p align="center">
+  <img src="docs/images/hero.png" alt="CouchpadVibes Everywhere: your phone as a keyboard and touchpad for Windows" width="100%">
+</p>
 
-Turn an Android phone into a **wireless keyboard and touchpad for a Windows PC**, over Wi-Fi.
+<p align="center">
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-7C5CFF?style=flat-square"></a>
+  <img alt="Android 8+" src="https://img.shields.io/badge/Android-8%2B-50D28C?style=flat-square&logo=android&logoColor=white">
+  <img alt="Windows 10 / 11" src="https://img.shields.io/badge/Windows-10%20%7C%2011-4CC2FF?style=flat-square&logo=windows&logoColor=white">
+  <img alt="Python 3.8+" src="https://img.shields.io/badge/server-Python%203.8%2B-FFA94D?style=flat-square&logo=python&logoColor=white">
+  <img alt="No dependencies" src="https://img.shields.io/badge/dependencies-none-A09BB4?style=flat-square">
+</p>
 
-- **Touchpad** with laptop gestures: tap to click, two-finger scroll with momentum, pinch to zoom,
-  tap-and-drag, three-finger swipes, plus real Left / wheel / Right buttons you can hold.
-- **Typing** with the phone's own keyboard: any language, emoji, swipe typing and voice typing.
-  Text appears live on the PC, and autocorrections are applied there too.
-- **Full PC keyboard** tab with Esc, F1–F12, Ctrl/Alt/Win/AltGr and arrows, with real key-down/up
-  so held keys, combos and games work.
-- **Shortcut strip**: Copy, Paste, Undo, Alt+Tab, Task View, Snip, Task Manager, volume, media, F-keys…
-- **Sticky modifiers**: tap Ctrl and it applies to the next key or click. Double-tap to lock it.
-- **Finds the PC by itself** on the Wi-Fi, protected by a 6-digit PIN. Reconnects automatically.
-- **Saved PCs**: every PC you connect to is remembered. Tap to connect, rename it, or put a
-  "Connect to …" shortcut on the home screen (also shown when you long-press the app icon).
-- If the connection drops, the PC releases every key and button it was holding, so nothing stays stuck.
+<p align="center">
+  <b>Your Android phone becomes a wireless keyboard and touchpad for your Windows PC.</b><br>
+  Made for the couch: the PC is on the TV, there's a gamepad in your hand, and you suddenly need to type a password.
+</p>
 
-```
- Android app  ──Wi-Fi──►  Vibekeys Server (Windows)  ──SendInput──►  mouse + keyboard
-   TCP 47800 (commands)   UDP 47801 (auto-discovery)
-```
+<p align="center">
+  <a href="#-get-started"><b>Get started</b></a> ·
+  <a href="#-features"><b>Features</b></a> ·
+  <a href="#-screenshots"><b>Screenshots</b></a> ·
+  <a href="docs/GUIDE.md"><b>Full guide</b></a> ·
+  <a href="#-faq"><b>FAQ</b></a>
+</p>
 
-## Setup
+---
 
-### 1. PC: start the server
+## ✨ Features
 
-Double-click **`server\VibekeysServer.pyw`**. It needs Python 3.8+ (from python.org) and nothing else.
+|   |   |
+|---|---|
+| 🖐️ **A real touchpad** | Tap to click, two-finger scroll with momentum, pinch to zoom, tap-and-drag, three-finger swipes. Left and Right buttons you can actually hold. |
+| ⌨️ **Type in any language** | Uses your phone's own keyboard, so swipe typing, voice typing, emoji and autocorrect all work. Text shows up on the PC as you type. |
+| 🎹 **Full PC keyboard** | Esc, F1–F12, Ctrl / Alt / Win, arrows. Keys really go down and up, so shortcuts, held keys and games work. Turn the phone sideways for a full-width keyboard. |
+| ⭐ **Saved PCs** | Every PC you connect to is remembered. Tap to connect, rename it, or put a *Connect to…* shortcut on your home screen. |
+| 🔍 **Finds your PC by itself** | No IP addresses to type. Protected by a 6-digit PIN, and it reconnects on its own. |
+| ⚡ **Shortcut strip** | Copy, Paste, Undo, Alt+Tab, Task View, Snip, Task Manager, volume, media keys and more, one tap away. |
+| 🪶 **Tiny and dependency-free** | A ~45 KB app with no libraries, and a single Python file on the PC with nothing to install. |
 
-The window shows the **PIN**, the PC's address and the connection status.
-Click **Allow through firewall** once (Windows asks for admin approval) so the phone can reach it.
-Tick **Start with Windows** if you want it always available.
+## 📸 Screenshots
 
-### 2. Build the Android app (once)
+<table>
+  <tr>
+    <td align="center" width="33%"><img src="docs/images/touchpad.png" alt="Touchpad screen" width="250"></td>
+    <td align="center" width="33%"><img src="docs/images/connect.png" alt="Connect screen with saved PCs" width="250"></td>
+    <td align="center" width="33%"><img src="docs/images/settings.png" alt="Settings screen" width="250"></td>
+  </tr>
+  <tr>
+    <td align="center"><b>Touchpad</b><br><sub>Shortcut strip, typing box, pad and buttons</sub></td>
+    <td align="center"><b>Saved PCs</b><br><sub>One tap to connect, or found on your Wi-Fi</sub></td>
+    <td align="center"><b>Settings</b><br><sub>Speed, scrolling, gestures, haptics</sub></td>
+  </tr>
+</table>
+
+<p align="center">
+  <img src="docs/images/keyboard-landscape.png" alt="Full PC keyboard in landscape" width="88%"><br>
+  <b>Full PC keyboard</b> · <sub>sideways for full width, keys keep their natural shape</sub>
+</p>
+
+<p align="center">
+  <img src="docs/images/server.png" alt="The server window on the PC" width="440"><br>
+  <b>The PC side</b> · <sub>shows the PIN and address, and gets through the firewall in one click</sub>
+</p>
+
+## 🚀 Get started
+
+**1. On the PC**: install [Python 3.8+](https://www.python.org/downloads/), download this repo
+(**Code → Download ZIP**) and double-click **`server/CouchpadVibesServer.pyw`**.
+Click **Allow through firewall** once. Tick **Start with Windows** if you want it always ready.
+
+**2. Get the app**: download `CouchpadVibes.apk` from
+[**Releases**](https://github.com/prisma-focal/CouchpadVibes-Everywhere/releases/latest), or build it yourself with one command:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\build-android.ps1
 ```
 
-The first run downloads Java 17 and the Android SDK if they're missing and shows **Google's Android
-SDK license, which you have to accept (type `y`)**. It then builds `dist\Vibekeys.apk` and copies it
-next to the server. If a phone with USB debugging is plugged in, it installs the app on it.
+<sub>The build script installs Java and the Android SDK if needed (you accept Google's SDK license once), then
+puts the APK next to the server. The server then offers it to phones: open <code>http://&lt;PC address&gt;:47800</code>
+in the phone's browser and tap <b>Download</b>.</sub>
 
-You can also open the `android` folder in Android Studio and press Run.
+**3. On the phone**: open **CouchpadVibes**, tap your PC and type the PIN shown on the PC. That's it. 🛋️
 
-### 3. Phone: install and connect
+> Running a gaming VM or a headless box? Run the server **inside the Windows machine you want to control**
+> (the VM, not the host). Phone and PC just need to be on the same network.
 
-1. With the server running, open **`http://<PC address>:47800`** in the phone's browser (the server
-   window shows the exact link) and tap **Download the Android app**. Open the file. If asked,
-   allow installing apps from your browser.
-2. Open **Vibekeys**. Your PC shows up under *PCs on this Wi-Fi*. Tap it and type the PIN.
+## 🖐️ Gestures
 
-## Using it
+| Do this on the pad | You get |
+|---|---|
+| Tap / two-finger tap / three-finger tap | Left / right / middle click |
+| Two fingers up or down (flick to keep going) | Scroll |
+| Pinch | Zoom (Ctrl + wheel) |
+| Tap, then touch again and drag | Drag, select text |
+| Three fingers up / down / sideways | Task View / desktop / previous app |
 
-| On the touchpad            | Does                                  |
-|----------------------------|---------------------------------------|
-| Move one finger            | Move the pointer                      |
-| Tap                        | Left click                            |
-| Tap, then touch again and drag | Drag / select text (double-tap = double-click) |
-| Two-finger tap             | Right click                           |
-| Three-finger tap           | Middle click                          |
-| Two-finger drag            | Scroll (flick to keep scrolling)      |
-| Pinch                      | Zoom (Ctrl + wheel)                   |
-| Three-finger swipe up / down | Task View / show desktop            |
-| Three-finger swipe sideways | Switch to the previous app (Alt+Tab) |
+**Ctrl, Shift, Alt, Win** are sticky: tap once for the next key or click, double-tap to lock.
+So *Ctrl* and then a tap on the pad is a Ctrl+click.
 
-- **Buttons under the pad** really hold while touched. Hold *Left* with one finger and move with another to drag.
-  Drag up/down on the middle strip to scroll.
-- **Typing box** ("Tap to type on the PC"): uses your phone keyboard. Backspace and Enter are sent as you'd expect.
-  Turn off autocorrect in Settings for passwords, code or terminals.
-- **Keyboard tab**: a full PC keyboard with keys kept at their natural shape. Turn the phone sideways
-  and it fills the screen. In portrait, the touchpad stays above it when there's room.
-- **Switching PCs**: tap the status at the top to open the connect screen. *Saved PCs* connect with one tap.
-  Use ⋮ to rename one, add it to the home screen, or forget it.
-- **Ctrl / Shift / Alt / Win** (strip or keyboard): tap = next key or click only, double-tap = locked, tap again = off.
-  So *Ctrl* then a click on the touchpad is a Ctrl+click.
-- **Settings (⚙)**: pointer speed and acceleration, scroll speed, natural scrolling, tap-to-click, momentum,
-  gestures, vibration, keep screen on, autocorrect, forget this PC.
+## ⚙️ How it works
 
-## Troubleshooting
-
-- **Phone can't find the PC**: both must be on the same Wi-Fi (guest networks and "AP isolation" block this).
-  Click *Allow through firewall* in the server. You can always type the address the server shows.
-- **Wrong PIN / blocked**: the PIN is in the server window (*New PIN* makes a new one and disconnects phones).
-  After 8 wrong PINs a phone is blocked for 5 minutes.
-- **Nothing happens in some windows**: Windows doesn't let normal apps control windows running as
-  administrator (Task Manager, installers). Run the server as administrator if you need that.
-- **Games / remote-desktop clients** (e.g. Moonlight, Parsec) that capture the mouse receive the movement
-  instead of the Windows cursor. That's expected.
-- **Can't be sent**: Ctrl+Alt+Del and Win+L. Windows reserves them for the real keyboard.
-- **Symbol keys on the Keyboard tab** (`; ' [ ] \ / = -` …) follow the PC's keyboard layout, like a real keyboard.
-  Letters, digits and everything typed in the typing box come out right on any layout.
-
-## Security
-
-The PIN is never sent over the network. The phone proves it knows it with an HMAC-SHA256 challenge.
-Keystrokes themselves are **not encrypted** on the Wi-Fi (same as most remote-keyboard apps), so use it on your
-home network, not on public Wi-Fi. The server only accepts input from phones that passed the PIN check, and
-only serves the app download page otherwise.
-
-## Project layout
-
-```
-server/VibekeysServer.pyw   Windows server (Python standard library only: sockets, ctypes SendInput, tkinter)
-server/test_client.py       End-to-end test that acts as the phone (run with the server running)
-android/                    Android app (Java, no third-party libraries, minSdk 26 / Android 8+)
-  app/src/main/java/com/vibekeys/app/net/   Protocol, connection, discovery (plain Java)
-  jvmtest/JvmProtoTest.java Runs the app's networking code on a PC against the live server
-build-android.ps1           One-command APK build
-PROTOCOL.md                 Wire protocol
+```mermaid
+flowchart LR
+    A["📱 Android app"] -- "Wi-Fi · TCP 47800 (commands)<br/>UDP 47801 (auto-discovery)" --> B["🖥️ CouchpadVibes Server<br/>(Python, on the PC)"]
+    B -- "Windows SendInput" --> C["🖱️ Mouse + ⌨️ keyboard"]
 ```
 
-Signing key: `android\vibekeys-release.jks` + `android\keystore.properties`. **Back them up.**
-Updates of the app must be signed with the same key, or Android refuses to install them over the old version.
+The app sends small text commands (move, click, key, text) and the server turns them into real input with
+Windows' `SendInput`. If the connection drops, the PC releases every key and button, so nothing gets stuck.
+The wire format is documented in [docs/PROTOCOL.md](docs/PROTOCOL.md).
+
+## ❓ FAQ
+
+<details>
+<summary><b>The phone can't find my PC</b></summary>
+
+Both need to be on the same network. Guest Wi-Fi and "AP isolation" block devices from seeing each other.
+Click **Allow through firewall** in the server window. You can always type the address the server shows.
+</details>
+
+<details>
+<summary><b>Is it secure?</b></summary>
+
+Your PIN is never sent over the network. The phone proves it knows it with an HMAC-SHA256 challenge, and after
+8 wrong PINs a device is blocked for 5 minutes. Keystrokes are <b>not encrypted</b> on the Wi-Fi (same as most
+remote-keyboard apps), so use it on your home network, not on public Wi-Fi.
+</details>
+
+<details>
+<summary><b>It doesn't work in some windows</b></summary>
+
+Windows doesn't let normal apps control windows running as administrator (Task Manager, installers). Run the
+server as administrator if you need that. Ctrl+Alt+Del and Win+L can't be sent by any app.
+</details>
+
+<details>
+<summary><b>Does it work with Moonlight, Parsec or games?</b></summary>
+
+Yes, the input is real Windows input. Apps that capture the mouse (game streaming clients, many games) get the
+movement directly instead of the Windows cursor, which is usually what you want.
+</details>
+
+<details>
+<summary><b>iPhone? Mac? Linux?</b></summary>
+
+Not yet: it's Android → Windows today. The protocol is small and documented, so ports are very welcome.
+</details>
+
+More answers, every setting and the project layout are in the **[full guide](docs/GUIDE.md)**.
+
+## 🤝 Contributing
+
+Issues and pull requests are welcome. The code is deliberately plain: Java with no libraries on Android, and a
+single standard-library Python file on Windows.
+
+- Server end-to-end test: start the server, then run `python server/test_client.py`
+- Screenshots in this README are rendered from the real app: see [tools/make_readme_images.py](tools/make_readme_images.py)
+
+## 📄 License
+
+[MIT](LICENSE): do what you like with it. If it saves your couch session, a ⭐ is appreciated.

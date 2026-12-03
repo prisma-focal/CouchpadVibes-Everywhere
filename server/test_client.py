@@ -1,6 +1,6 @@
 """
-End-to-end test for VibekeysServer: acts like the phone.
-Run the server first (python VibekeysServer.pyw --nogui), then: python test_client.py
+End-to-end test for CouchpadVibesServer: acts like the phone.
+Run the server first (python CouchpadVibesServer.pyw --nogui), then: python test_client.py
 It moves the mouse a little and back, scrolls 0, and types only into its own test window.
 """
 import base64
@@ -17,7 +17,7 @@ from ctypes import wintypes
 
 HOST, PORT = "127.0.0.1", 47800
 here = os.path.dirname(os.path.abspath(__file__))
-pin = json.load(open(os.path.join(os.environ["APPDATA"], "Vibekeys", "settings.json")))["pin"]
+pin = json.load(open(os.path.join(os.environ["APPDATA"], "CouchpadVibes", "settings.json")))["pin"]
 ok_count = 0
 
 
@@ -32,7 +32,7 @@ def check(name, cond, detail=""):
 def connect(p):
     s = socket.create_connection((HOST, PORT), timeout=5)
     f = s.makefile("rb")
-    s.sendall(b"VIBEKEYS 1\n")
+    s.sendall(b"COUCHPAD 1\n")
     ch = f.readline().decode().strip().split(" ")
     assert ch[0] == "CHALLENGE", ch
     mac = hmac.new(p.encode(), ch[1].encode(), hashlib.sha256).hexdigest()
@@ -44,10 +44,10 @@ def connect(p):
 u = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
 u.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
 u.settimeout(2)
-u.sendto(b"VIBEKEYS_DISCOVER 1", ("127.0.0.1", 47801))
+u.sendto(b"COUCHPAD_DISCOVER 1", ("127.0.0.1", 47801))
 data, addr = u.recvfrom(1024)
 parts = data.decode().split(" ")
-check("discovery reply", parts[0] == "VIBEKEYS_SERVER" and parts[2] == str(PORT), data.decode())
+check("discovery reply", parts[0] == "COUCHPAD_SERVER" and parts[2] == str(PORT), data.decode())
 
 # 2. wrong pin rejected
 bad = "000000" if pin != "000000" else "111111"
@@ -64,7 +64,7 @@ while True:
     if not chunk:
         break
     page += chunk
-check("HTTP download page", page.startswith(b"HTTP/1.1 200") and b"Vibekeys" in page)
+check("HTTP download page", page.startswith(b"HTTP/1.1 200") and b"CouchpadVibes" in page)
 s.close()
 
 # 4. good pin + ping
@@ -92,7 +92,7 @@ s.sendall(b"PING\n"); f.readline()
 # 6. typing into our own window (only if it can get focus)
 script = r'''
 import tkinter as tk, sys
-r = tk.Tk(); r.title("VibekeysTypeTest"); r.geometry("300x80+50+50"); r.attributes("-topmost", True)
+r = tk.Tk(); r.title("CouchpadTypeTest"); r.geometry("300x80+50+50"); r.attributes("-topmost", True)
 e = tk.Entry(r); e.pack(fill="x"); e.focus_force()
 def done(): print("TEXT=" + e.get().encode("unicode_escape").decode()); sys.stdout.flush(); r.destroy()
 r.after(400, lambda: (r.lift(), r.focus_force(), e.focus_force())); r.after(3500, done); r.mainloop()
@@ -101,7 +101,7 @@ proc = subprocess.Popen([sys.executable, "-c", script], stdout=subprocess.PIPE, 
 time.sleep(1.2)
 title = ctypes.create_unicode_buffer(256)
 user32.GetWindowTextW(user32.GetForegroundWindow(), title, 256)
-if title.value == "VibekeysTypeTest":
+if title.value == "CouchpadTypeTest":
     text = "Olá 👋 vibe"
     s.sendall(f"T {base64.b64encode(text.encode()).decode()}\n".encode())
     s.sendall(b"P 65 2\n")         # Shift+A

@@ -1,4 +1,4 @@
-package com.vibekeys.app.net;
+package com.couchpadvibes.app.net;
 
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
@@ -6,7 +6,7 @@ import java.util.Base64;
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
 
-/** Wire-protocol constants and helpers. See PROTOCOL.md. Pure Java (no Android deps). */
+/** Wire-protocol constants and helpers. See docs/PROTOCOL.md. Pure Java (no Android deps). */
 public final class Proto {
     public static final int TCP_PORT = 47800;
     public static final int DISCOVERY_PORT = 47801;
