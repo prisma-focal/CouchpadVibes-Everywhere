@@ -26,7 +26,16 @@ Turn an Android phone into a **wireless keyboard and touchpad for a Windows PC**
 
 ### 1. PC: start the server
 
-Double-click **`server\CouchpadVibesServer.pyw`**. It needs Python 3.8+ (from python.org) and nothing else.
+Easiest: paste this in PowerShell. It installs (or updates) the server with shortcuts and an uninstaller,
+and offers to install Python if it's missing:
+
+```powershell
+irm https://github.com/prisma-focal/CouchpadVibes-Everywhere/releases/latest/download/install.ps1 | iex
+```
+
+Or double-click **`server\CouchpadVibesServer.pyw`**. It needs Python 3.8+ (from python.org) and nothing else.
+Uninstall the installed version from **Settings → Apps → CouchpadVibes Everywhere** (your PIN is kept in
+`%APPDATA%\CouchpadVibes`).
 
 The window shows the **PIN**, the PC's address and the connection status.
 Click **Allow through firewall** once (Windows asks for admin approval) so the phone can reach it.

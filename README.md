@@ -70,10 +70,20 @@
   <a href="https://github.com/prisma-focal/CouchpadVibes-Everywhere/releases/latest/download/CouchpadVibesServer.pyw"><img alt="Download the Windows server" src="https://img.shields.io/badge/Download-Windows%20server-4CC2FF?style=for-the-badge&logo=windows&logoColor=white"></a>
 </p>
 
-**1. On the PC**: install [Python 3.8+](https://www.python.org/downloads/), download the
-[**Windows server**](https://github.com/prisma-focal/CouchpadVibes-Everywhere/releases/latest/download/CouchpadVibesServer.pyw)
-and double-click **`CouchpadVibesServer.pyw`**. Click **Allow through firewall** once.
-Tick **Start with Windows** if you want it always ready.
+**1. On the PC**: open **PowerShell** (Start menu → type *PowerShell*) and paste:
+
+```powershell
+irm https://github.com/prisma-focal/CouchpadVibes-Everywhere/releases/latest/download/install.ps1 | iex
+```
+
+The installer checks for Python (and offers to install it if it's missing), adds Start menu and desktop shortcuts and
+an entry in **Settings → Apps** so you can uninstall it, then starts the server. No admin rights needed, and running
+it again updates to the latest version. In the server window, click **Allow through firewall** once, and tick
+**Start with Windows** if you want it always ready.
+
+<sub>Prefer doing it by hand? Install <a href="https://www.python.org/downloads/">Python 3.8+</a>, download
+<a href="https://github.com/prisma-focal/CouchpadVibes-Everywhere/releases/latest/download/CouchpadVibesServer.pyw"><code>CouchpadVibesServer.pyw</code></a>
+and double-click it. You can <a href="install.ps1">read the installer</a> before running it.</sub>
 
 **2. On the phone**: download the
 [**Android app**](https://github.com/prisma-focal/CouchpadVibes-Everywhere/releases/latest/download/CouchpadVibes.apk)
