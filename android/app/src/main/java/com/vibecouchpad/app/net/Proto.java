@@ -1,4 +1,4 @@
-package com.couchpadvibes.app.net;
+package com.vibecouchpad.app.net;
 
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;

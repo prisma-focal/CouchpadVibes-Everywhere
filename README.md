@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/images/hero.png" alt="CouchpadVibes Everywhere: your phone as a keyboard and touchpad for Windows" width="100%">
+  <img src="docs/images/hero.png" alt="VibeCouchpad: your phone as a keyboard and touchpad for Windows" width="100%">
 </p>
 
 <p align="center">
@@ -35,6 +35,7 @@
 | ⭐ **Saved PCs** | Every PC you connect to is remembered. Tap to connect, rename it, or put a *Connect to…* shortcut on your home screen. |
 | 🔍 **Finds your PC by itself** | No IP addresses to type. Protected by a 6-digit PIN, and it reconnects on its own. |
 | ⚡ **Shortcut strip** | Copy, Paste, Undo, Alt+Tab, Task View, Snip, Task Manager, volume, media keys and more, one tap away. |
+| 🧺 **Stays out of the way** | The PC side lives in the system tray: minimize it and it sits next to the clock, and it can start with Windows. |
 | 🪶 **Tiny and dependency-free** | A ~45 KB app with no libraries, and a single Python file on the PC with nothing to install. |
 
 ## 📸 Screenshots
@@ -65,35 +66,35 @@
 ## 🚀 Get started
 
 <p align="center">
-  <a href="https://github.com/prisma-focal/CouchpadVibes-Everywhere/releases/latest/download/CouchpadVibes.apk"><img alt="Download the Android app" src="https://img.shields.io/badge/Download-Android%20app%20(APK)-7C5CFF?style=for-the-badge&logo=android&logoColor=white"></a>
+  <a href="https://github.com/prisma-focal/VibeCouchpad/releases/latest/download/VibeCouchpad.apk"><img alt="Download the Android app" src="https://img.shields.io/badge/Download-Android%20app%20(APK)-7C5CFF?style=for-the-badge&logo=android&logoColor=white"></a>
   &nbsp;
-  <a href="https://github.com/prisma-focal/CouchpadVibes-Everywhere/releases/latest/download/CouchpadVibesServer.pyw"><img alt="Download the Windows server" src="https://img.shields.io/badge/Download-Windows%20server-4CC2FF?style=for-the-badge&logo=windows&logoColor=white"></a>
+  <a href="https://github.com/prisma-focal/VibeCouchpad/releases/latest/download/VibeCouchpadServer.pyw"><img alt="Download the Windows server" src="https://img.shields.io/badge/Download-Windows%20server-4CC2FF?style=for-the-badge&logo=windows&logoColor=white"></a>
 </p>
 
 **1. On the PC**: open **PowerShell** (Start menu → type *PowerShell*) and paste:
 
 ```powershell
-irm https://github.com/prisma-focal/CouchpadVibes-Everywhere/releases/latest/download/install.ps1 | iex
+irm https://github.com/prisma-focal/VibeCouchpad/releases/latest/download/install.ps1 | iex
 ```
 
 The installer checks for Python (and offers to install it if it's missing), adds Start menu and desktop shortcuts and
 an entry in **Settings → Apps** so you can uninstall it, then starts the server. No admin rights needed, and running
 it again updates to the latest version. In the server window, click **Allow through firewall** once, and tick
-**Start with Windows** if you want it always ready.
+**Start with Windows** if you want it always ready. Minimizing the window tucks it into the system tray.
 
 <sub>Prefer doing it by hand? Install <a href="https://www.python.org/downloads/">Python 3.8+</a>, download
-<a href="https://github.com/prisma-focal/CouchpadVibes-Everywhere/releases/latest/download/CouchpadVibesServer.pyw"><code>CouchpadVibesServer.pyw</code></a>
+<a href="https://github.com/prisma-focal/VibeCouchpad/releases/latest/download/VibeCouchpadServer.pyw"><code>VibeCouchpadServer.pyw</code></a>
 and double-click it. You can <a href="install.ps1">read the installer</a> before running it.</sub>
 
 **2. On the phone**: download the
-[**Android app**](https://github.com/prisma-focal/CouchpadVibes-Everywhere/releases/latest/download/CouchpadVibes.apk)
+[**Android app**](https://github.com/prisma-focal/VibeCouchpad/releases/latest/download/VibeCouchpad.apk)
 and open it (allow installing from your browser if asked).
 
 <sub>Prefer to build it yourself? <code>powershell -ExecutionPolicy Bypass -File .\build-android.ps1</code> installs Java and
 the Android SDK if needed (you accept Google's SDK license once), builds the APK and puts it next to the server, which
 then offers it to phones at <code>http://&lt;PC address&gt;:47800</code>.</sub>
 
-**3. On the phone**: open **CouchpadVibes**, tap your PC and type the PIN shown on the PC. That's it. 🛋️
+**3. On the phone**: open **VibeCouchpad**, tap your PC and type the PIN shown on the PC. That's it. 🛋️
 
 > Running a gaming VM or a headless box? Run the server **inside the Windows machine you want to control**
 > (the VM, not the host). Phone and PC just need to be on the same network.
@@ -115,7 +116,7 @@ So *Ctrl* and then a tap on the pad is a Ctrl+click.
 
 ```mermaid
 flowchart LR
-    A["📱 Android app"] -- "Wi-Fi · TCP 47800 (commands)<br/>UDP 47801 (auto-discovery)" --> B["🖥️ CouchpadVibes Server<br/>(Python, on the PC)"]
+    A["📱 Android app"] -- "Wi-Fi · TCP 47800 (commands)<br/>UDP 47801 (auto-discovery)" --> B["🖥️ VibeCouchpad Server<br/>(Python, on the PC)"]
     B -- "Windows SendInput" --> C["🖱️ Mouse + ⌨️ keyboard"]
 ```
 

@@ -1,4 +1,4 @@
-package com.couchpadvibes.app;
+package com.vibecouchpad.app;
 
 import android.content.Context;
 import android.graphics.Typeface;

@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """
-CouchpadVibes Everywhere: Server
-Lets the CouchpadVibes Android app act as a keyboard and touchpad for this Windows PC over Wi-Fi.
+VibeCouchpad: Server
+Lets the VibeCouchpad Android app act as a keyboard and touchpad for this Windows PC over Wi-Fi.
 
 Standard library only. Double-click to run (opens a window), or:
-    python CouchpadVibesServer.pyw --nogui       run without a window, log to the console
-    python CouchpadVibesServer.pyw --minimized   start with the window minimized
-    python CouchpadVibesServer.pyw --demo        show the window with sample values (for screenshots)
+    python VibeCouchpadServer.pyw --nogui       run without a window, log to the console
+    python VibeCouchpadServer.pyw --minimized   start with the window minimized
+    python VibeCouchpadServer.pyw --demo        show the window with sample values (for screenshots)
 See ../docs/PROTOCOL.md for the wire format.
 """
 import base64
@@ -26,20 +26,17 @@ import time
 import zlib
 from ctypes import wintypes
 
-APP = "CouchpadVibes"
-APP_TITLE = "CouchpadVibes Everywhere"
-LEGACY_APP = "Vibekeys"  # the project's old name: settings, autostart and firewall rule are migrated
-VERSION = "1.2"
+APP = "VibeCouchpad"
+VERSION = "1.3"
 DEFAULT_PORT = 47800
 DISCOVERY_PORT = 47801
 MAX_FAILURES = 8
 LOCKOUT_SECONDS = 300
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-APK_PATH = os.path.join(HERE, "CouchpadVibes.apk")
+APK_PATH = os.path.join(HERE, "VibeCouchpad.apk")
 CONF_DIR = os.path.join(os.environ.get("APPDATA") or HERE, APP)
 CONF_FILE = os.path.join(CONF_DIR, "settings.json")
-LEGACY_CONF_FILE = os.path.join(os.environ.get("APPDATA") or HERE, LEGACY_APP, "settings.json")
 PC_NAME = socket.gethostname()
 
 
@@ -204,9 +201,8 @@ class Settings:
         self.load()
 
     def load(self):
-        path = CONF_FILE if os.path.exists(CONF_FILE) or not os.path.exists(LEGACY_CONF_FILE) else LEGACY_CONF_FILE
         try:
-            with open(path, "r", encoding="utf-8") as f:
+            with open(CONF_FILE, "r", encoding="utf-8") as f:
                 d = json.load(f)
             self.pin = str(d.get("pin", ""))
             self.port = int(d.get("port", DEFAULT_PORT))
@@ -215,8 +211,6 @@ class Settings:
         if len(self.pin) != 6 or not self.pin.isdigit():
             self.pin = new_pin()
             self.save()
-        elif path != CONF_FILE:
-            self.save()  # keep the PIN from the old Vibekeys install so paired phones still work
 
     def save(self):
         try:
@@ -244,21 +238,6 @@ def get_autostart():
             return True
     except OSError:
         return False
-
-
-def migrate_legacy_autostart():
-    """An old 'Vibekeys' Run entry points at a file that no longer exists: replace it with ours."""
-    import winreg
-    try:
-        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, RUN_KEY, 0, winreg.KEY_ALL_ACCESS) as k:
-            winreg.QueryValueEx(k, LEGACY_APP)
-            winreg.DeleteValue(k, LEGACY_APP)
-    except OSError:
-        return
-    try:
-        set_autostart(True)
-    except OSError:
-        pass
 
 
 def set_autostart(on):
@@ -423,10 +402,8 @@ class Server:
                     return
                 time.sleep(0.2)
                 continue
-            word = data.strip().split(b" ")[0]
-            if word in (b"COUCHPAD_DISCOVER", b"VIBEKEYS_DISCOVER"):  # VIBEKEYS_*: app builds from before the rename
-                prefix = "COUCHPAD" if word == b"COUCHPAD_DISCOVER" else "VIBEKEYS"
-                reply = f"{prefix}_SERVER 1 {self.settings.port} {b64(PC_NAME)}".encode()
+            if data.strip().startswith(b"VIBECOUCHPAD_DISCOVER"):
+                reply = f"VIBECOUCHPAD_SERVER 1 {self.settings.port} {b64(PC_NAME)}".encode()
                 try:
                     self.udp.sendto(reply, addr)
                 except OSError:
@@ -473,7 +450,7 @@ class Server:
             if first.startswith(("GET ", "HEAD ")):
                 self._serve_http(first, readline, conn, ip)
                 return
-            if not first.startswith(("COUCHPAD", "VIBEKEYS")):
+            if not first.startswith("VIBECOUCHPAD"):
                 return
             if self._locked(ip):
                 send("ERR locked")
@@ -546,28 +523,28 @@ class Server:
             conn.settimeout(60)
             conn.sendall(hdr if head else hdr + body)
 
-        if path.lower().startswith("/couchpadvibes.apk") and have_apk:
+        if path.lower().startswith("/vibecouchpad.apk") and have_apk:
             with open(APK_PATH, "rb") as f:
                 body = f.read()
             respond("application/vnd.android.package-archive", body,
-                    'Content-Disposition: attachment; filename="CouchpadVibes.apk"\r\n')
+                    'Content-Disposition: attachment; filename="VibeCouchpad.apk"\r\n')
             if not head:
                 self.on_log(f"Sent the Android app to {ip}")
             return
 
         import html
         if have_apk:
-            main = ("<a class=b href='/CouchpadVibes.apk'>Download the Android app</a>"
+            main = ("<a class=b href='/VibeCouchpad.apk'>Download the Android app</a>"
                     "<p>Open the downloaded file. If Android asks, allow installing apps from this browser.</p>")
         else:
-            main = ("<p>The app file <code>CouchpadVibes.apk</code> isn't next to the server yet. "
-                    "Build it, then put it in the same folder as <code>CouchpadVibesServer.pyw</code>.</p>")
+            main = ("<p>The app file <code>VibeCouchpad.apk</code> isn't next to the server yet. "
+                    "Build it, then put it in the same folder as <code>VibeCouchpadServer.pyw</code>.</p>")
         page = ("<!doctype html><html><head><meta charset=utf-8>"
-                "<meta name=viewport content='width=device-width,initial-scale=1'><title>CouchpadVibes Everywhere</title>"
+                "<meta name=viewport content='width=device-width,initial-scale=1'><title>VibeCouchpad</title>"
                 "<style>body{font-family:system-ui,sans-serif;background:#14121c;color:#eee;padding:24px;line-height:1.5}"
                 "a.b{display:block;background:#7c5cff;color:#fff;text-align:center;padding:18px;border-radius:14px;"
                 "text-decoration:none;font-size:20px;margin:24px 0}code{background:#2a2638;padding:2px 6px;border-radius:6px}"
-                "</style></head><body><h1>CouchpadVibes Everywhere</h1>" + main +
+                "</style></head><body><h1>VibeCouchpad</h1>" + main +
                 f"<p>Then open the app, pick <b>{html.escape(PC_NAME)}</b> and enter the PIN shown on the PC.</p>"
                 "</body></html>")
         respond("text/html; charset=utf-8", page.encode("utf-8"))
@@ -608,12 +585,9 @@ NO_WINDOW = 0x08000000
 
 def firewall_rule_exists():
     try:
-        for name in (APP, LEGACY_APP):
-            r = subprocess.run(["netsh", "advfirewall", "firewall", "show", "rule", f"name={name} Server"],
-                               capture_output=True, creationflags=NO_WINDOW, timeout=10)
-            if r.returncode == 0:
-                return True
-        return False
+        r = subprocess.run(["netsh", "advfirewall", "firewall", "show", "rule", f"name={APP} Server"],
+                           capture_output=True, creationflags=NO_WINDOW, timeout=10)
+        return r.returncode == 0
     except (OSError, subprocess.SubprocessError):
         return None
 
@@ -621,8 +595,7 @@ def firewall_rule_exists():
 def add_firewall_rules(port):
     """Opens an elevated cmd (UAC prompt) that allows the server's ports through Windows Firewall."""
     progs = {sys.executable, pythonw_path()}
-    cmds = [f'netsh advfirewall firewall delete rule name="{APP} Server"',
-            f'netsh advfirewall firewall delete rule name="{LEGACY_APP} Server"']
+    cmds = [f'netsh advfirewall firewall delete rule name="{APP} Server"']
     for prog in progs:
         cmds.append(f'netsh advfirewall firewall add rule name="{APP} Server" dir=in action=allow '
                     f'program="{prog}" protocol=TCP localport={port} profile=any')
@@ -685,8 +658,8 @@ def icon_png(size, live=False):
     return _png(size, size, rows)
 
 
-def write_ico(path, sizes=(16, 32, 48, 64, 128, 256)):
-    pngs = [icon_png(s) for s in sizes]
+def write_ico(path, sizes=(16, 32, 48, 64, 128, 256), live=False):
+    pngs = [icon_png(s, live) for s in sizes]
     out = struct.pack("<HHH", 0, 1, len(pngs))
     offset = 6 + 16 * len(pngs)
     for s, p in zip(sizes, pngs):
@@ -694,6 +667,205 @@ def write_ico(path, sizes=(16, 32, 48, 64, 128, 256)):
         offset += len(p)
     with open(path, "wb") as f:
         f.write(out + b"".join(pngs))
+
+
+# ---------------------------------------------------------------------------
+# System tray icon (plain Win32 through ctypes)
+# ---------------------------------------------------------------------------
+
+TRAY_CLASS = "VibeCouchpadTray"
+WM_TRAY = 0x8001        # WM_APP + 1: mouse events on the tray icon
+WM_TRAY_SHOW = 0x8002   # WM_APP + 2: a second launch asks the running copy to show its window
+LRESULT = ctypes.c_ssize_t
+WNDPROC = ctypes.WINFUNCTYPE(LRESULT, wintypes.HWND, wintypes.UINT, wintypes.WPARAM, wintypes.LPARAM)
+
+
+class WNDCLASSW(ctypes.Structure):
+    _fields_ = [("style", wintypes.UINT), ("lpfnWndProc", WNDPROC), ("cbClsExtra", ctypes.c_int),
+                ("cbWndExtra", ctypes.c_int), ("hInstance", wintypes.HINSTANCE), ("hIcon", wintypes.HICON),
+                ("hCursor", wintypes.HANDLE), ("hbrBackground", wintypes.HBRUSH), ("lpszMenuName", wintypes.LPCWSTR),
+                ("lpszClassName", wintypes.LPCWSTR)]
+
+
+class NOTIFYICONDATAW(ctypes.Structure):
+    _fields_ = [("cbSize", wintypes.DWORD), ("hWnd", wintypes.HWND), ("uID", wintypes.UINT), ("uFlags", wintypes.UINT),
+                ("uCallbackMessage", wintypes.UINT), ("hIcon", wintypes.HICON), ("szTip", wintypes.WCHAR * 128),
+                ("dwState", wintypes.DWORD), ("dwStateMask", wintypes.DWORD), ("szInfo", wintypes.WCHAR * 256),
+                ("uVersion", wintypes.UINT), ("szInfoTitle", wintypes.WCHAR * 64), ("dwInfoFlags", wintypes.DWORD),
+                ("guidItem", ctypes.c_byte * 16), ("hBalloonIcon", wintypes.HICON)]
+
+
+_tray_dlls = {}
+
+
+def _tray_api():
+    """user32/shell32/kernel32 with full prototypes (separate objects, so SendInput's setup is untouched)."""
+    if _tray_dlls:
+        return _tray_dlls["u"], _tray_dlls["s"], _tray_dlls["k"]
+    u, s, k = ctypes.WinDLL("user32"), ctypes.WinDLL("shell32"), ctypes.WinDLL("kernel32")
+    H, U, W, L, S = wintypes.HWND, wintypes.UINT, wintypes.WPARAM, wintypes.LPARAM, wintypes.LPCWSTR
+    for fn, res, args in (
+        (u.DefWindowProcW, LRESULT, [H, U, W, L]),
+        (u.RegisterClassW, wintypes.ATOM, [ctypes.POINTER(WNDCLASSW)]),
+        (u.CreateWindowExW, H, [wintypes.DWORD, S, S, wintypes.DWORD, ctypes.c_int, ctypes.c_int, ctypes.c_int,
+                                ctypes.c_int, H, wintypes.HMENU, wintypes.HINSTANCE, wintypes.LPVOID]),
+        (u.DestroyWindow, wintypes.BOOL, [H]),
+        (u.PostMessageW, wintypes.BOOL, [H, U, W, L]),
+        (u.PostQuitMessage, None, [ctypes.c_int]),
+        (u.GetMessageW, wintypes.BOOL, [ctypes.POINTER(wintypes.MSG), H, U, U]),
+        (u.TranslateMessage, wintypes.BOOL, [ctypes.POINTER(wintypes.MSG)]),
+        (u.DispatchMessageW, LRESULT, [ctypes.POINTER(wintypes.MSG)]),
+        (u.RegisterWindowMessageW, U, [S]),
+        (u.FindWindowW, H, [S, S]),
+        (u.LoadImageW, wintypes.HANDLE, [wintypes.HINSTANCE, S, U, ctypes.c_int, ctypes.c_int, U]),
+        (u.LoadIconW, wintypes.HICON, [wintypes.HINSTANCE, wintypes.LPVOID]),
+        (u.GetSystemMetrics, ctypes.c_int, [ctypes.c_int]),
+        (u.CreatePopupMenu, wintypes.HMENU, []),
+        (u.AppendMenuW, wintypes.BOOL, [wintypes.HMENU, U, ctypes.c_size_t, S]),
+        (u.SetMenuDefaultItem, wintypes.BOOL, [wintypes.HMENU, U, U]),
+        (u.TrackPopupMenu, ctypes.c_int, [wintypes.HMENU, U, ctypes.c_int, ctypes.c_int, ctypes.c_int, H, wintypes.LPVOID]),
+        (u.DestroyMenu, wintypes.BOOL, [wintypes.HMENU]),
+        (u.GetCursorPos, wintypes.BOOL, [ctypes.POINTER(wintypes.POINT)]),
+        (u.SetForegroundWindow, wintypes.BOOL, [H]),
+        (s.Shell_NotifyIconW, wintypes.BOOL, [wintypes.DWORD, ctypes.POINTER(NOTIFYICONDATAW)]),
+        (k.GetModuleHandleW, wintypes.HMODULE, [S]),
+    ):
+        fn.restype, fn.argtypes = res, args
+    _tray_dlls.update(u=u, s=s, k=k)
+    return u, s, k
+
+
+class Tray:
+    """Notification-area icon on its own thread. Clicks come back as ("tray", "show" | "quit") events."""
+    NIM_ADD, NIM_MODIFY, NIM_DELETE = 0, 1, 2
+    MENU_OPEN, MENU_QUIT = 1, 2
+
+    def __init__(self, events):
+        self.events = events
+        self.hwnd = None
+        self.icons = {}
+        self.live = False
+        self.tip = f"{APP} · Waiting for a phone"
+        self.ok = False
+        self.ready = threading.Event()
+        self._proc = WNDPROC(self._wndproc)  # keep a reference: Windows calls it
+        threading.Thread(target=self._run, name="tray", daemon=True).start()
+
+    def set_state(self, live, tip):
+        self.live, self.tip = live, tip
+        if self.ok:
+            self._notify(self.NIM_MODIFY)
+
+    def stop(self):
+        if self.hwnd:
+            _tray_api()[0].PostMessageW(self.hwnd, 0x0010, 0, 0)  # WM_CLOSE
+
+    def _load_icons(self):
+        u = _tray_api()[0]
+        size = u.GetSystemMetrics(49) or 16  # SM_CXSMICON, already scaled for the screen's DPI
+        for name, live in (("idle", False), ("live", True)):
+            h = None
+            try:
+                os.makedirs(CONF_DIR, exist_ok=True)
+                path = os.path.join(CONF_DIR, f"tray-{name}.ico")
+                write_ico(path, sizes=(16, 20, 24, 32, 40, 48), live=live)
+                h = u.LoadImageW(None, path, 1, size, size, 0x10)  # IMAGE_ICON, LR_LOADFROMFILE
+            except OSError:
+                pass
+            self.icons[name] = h or u.LoadIconW(None, ctypes.c_void_p(32512))  # IDI_APPLICATION
+
+    def _notify(self, action):
+        nid = NOTIFYICONDATAW()
+        nid.cbSize = ctypes.sizeof(NOTIFYICONDATAW)
+        nid.hWnd = self.hwnd
+        nid.uID = 1
+        nid.uFlags = 0x1 | 0x2 | 0x4  # NIF_MESSAGE | NIF_ICON | NIF_TIP
+        nid.uCallbackMessage = WM_TRAY
+        nid.hIcon = self.icons.get("live" if self.live else "idle")
+        nid.szTip = self.tip[:127]
+        return bool(_tray_api()[1].Shell_NotifyIconW(action, ctypes.byref(nid)))
+
+    def _menu(self, hwnd):
+        u = _tray_api()[0]
+        m = u.CreatePopupMenu()
+        u.AppendMenuW(m, 0, self.MENU_OPEN, f"Open {APP}")
+        u.AppendMenuW(m, 0x800, 0, None)  # MF_SEPARATOR
+        u.AppendMenuW(m, 0, self.MENU_QUIT, "Quit (stops the server)")
+        u.SetMenuDefaultItem(m, self.MENU_OPEN, 0)
+        pt = wintypes.POINT()
+        u.GetCursorPos(ctypes.byref(pt))
+        u.SetForegroundWindow(hwnd)  # so the menu closes when you click elsewhere
+        cmd = u.TrackPopupMenu(m, 0x100 | 0x80 | 0x2, pt.x, pt.y, 0, hwnd, None)  # RETURNCMD | NONOTIFY | RIGHTBUTTON
+        u.PostMessageW(hwnd, 0, 0, 0)
+        u.DestroyMenu(m)
+        if cmd == self.MENU_OPEN:
+            self.events.put(("tray", "show"))
+        elif cmd == self.MENU_QUIT:
+            self.events.put(("tray", "quit"))
+
+    def _wndproc(self, hwnd, msg, wparam, lparam):
+        u = _tray_api()[0]
+        if msg == WM_TRAY:
+            ev = lparam & 0xFFFF
+            if ev == 0x0202:      # WM_LBUTTONUP: click shows the window
+                self.events.put(("tray", "show"))
+            elif ev == 0x0205:    # WM_RBUTTONUP: menu
+                self._menu(hwnd)
+            return 0
+        if msg == WM_TRAY_SHOW:
+            self.events.put(("tray", "show"))
+            return 0
+        if msg == self._taskbar_created and self.ok:  # Explorer restarted: put the icon back
+            self._notify(self.NIM_ADD)
+            return 0
+        if msg == 0x0010:         # WM_CLOSE
+            u.DestroyWindow(hwnd)
+            return 0
+        if msg == 0x0002:         # WM_DESTROY
+            if self.ok:
+                self._notify(self.NIM_DELETE)
+            self.ok = False
+            u.PostQuitMessage(0)
+            return 0
+        return u.DefWindowProcW(hwnd, msg, wparam, lparam)
+
+    def _run(self):
+        try:
+            u, _, k = _tray_api()
+            self._taskbar_created = u.RegisterWindowMessageW("TaskbarCreated")
+            self._load_icons()
+            hinst = k.GetModuleHandleW(None)
+            wc = WNDCLASSW()
+            wc.lpfnWndProc = self._proc
+            wc.hInstance = hinst
+            wc.lpszClassName = TRAY_CLASS
+            if not u.RegisterClassW(ctypes.byref(wc)):
+                return
+            # A hidden top-level window (never shown) that receives the icon's messages.
+            self.hwnd = u.CreateWindowExW(0, TRAY_CLASS, APP, 0, 0, 0, 0, 0, None, None, hinst, None)
+            if not self.hwnd:
+                return
+            self.ok = self._notify(self.NIM_ADD)
+        except (OSError, AttributeError, ValueError):
+            self.ok = False
+        finally:
+            self.ready.set()
+        if not self.hwnd:
+            return
+        msg = wintypes.MSG()
+        while u.GetMessageW(ctypes.byref(msg), None, 0, 0) > 0:
+            u.TranslateMessage(ctypes.byref(msg))
+            u.DispatchMessageW(ctypes.byref(msg))
+
+
+def show_running_instance():
+    """Asks an already running server (maybe hidden in the tray) to show its window."""
+    try:
+        u = _tray_api()[0]
+        h = u.FindWindowW(TRAY_CLASS, None)
+        return bool(h) and bool(u.PostMessageW(h, WM_TRAY_SHOW, 0, 0))
+    except (OSError, AttributeError):
+        return False
 
 
 # ---------------------------------------------------------------------------
@@ -719,12 +891,11 @@ def run_gui(start_minimized, demo=False):
                 pass
         settings, pc_name, addresses = DemoSettings(), "LIVING-ROOM-PC", lambda: ["192.168.1.42"]
     else:
-        migrate_legacy_autostart()
         settings, pc_name, addresses = Settings(), PC_NAME, local_addresses
     server = Server(settings, lambda m: events.put(("log", m)), lambda c: events.put(("clients", c)))
 
     root = tk.Tk()
-    root.title(f"{APP_TITLE} · Server")
+    root.title(f"{APP} · Server")
     root.configure(bg=BG)
     try:  # dark title bar to match the window (Windows 10 20H1+; ignored elsewhere)
         root.update_idletasks()
@@ -732,6 +903,12 @@ def run_gui(start_minimized, demo=False):
         ctypes.windll.dwmapi.DwmSetWindowAttribute(hwnd, 20, ctypes.byref(ctypes.c_int(1)), 4)
     except (AttributeError, OSError):
         pass
+    tray = None
+    if not demo:
+        tray = Tray(events)
+        tray.ready.wait(5)
+    use_tray = bool(tray and tray.ok)
+
     icons = {}
     try:
         icons["idle"] = tk.PhotoImage(data=base64.b64encode(icon_png(48)).decode())
@@ -753,8 +930,8 @@ def run_gui(start_minimized, demo=False):
 
     head = tk.Frame(outer, bg=BG)
     head.pack(fill="x", pady=(0, 12))
-    tk.Label(head, text="CouchpadVibes", bg=BG, fg=FG, font=("Segoe UI", 17, "bold")).pack(side="left")
-    tk.Label(head, text=" Everywhere", bg=BG, fg=ACCENT, font=("Segoe UI", 17, "bold")).pack(side="left")
+    tk.Label(head, text="Vibe", bg=BG, fg=ACCENT, font=("Segoe UI", 17, "bold"), padx=0, bd=0).pack(side="left")
+    tk.Label(head, text="Couchpad", bg=BG, fg=FG, font=("Segoe UI", 17, "bold"), padx=0, bd=0).pack(side="left")
     tk.Label(head, text=f"v{VERSION}", bg=BG, fg=DIM, font=("Segoe UI", 9)).pack(side="right", anchor="s", pady=(0, 4))
 
     def card(title):
@@ -830,7 +1007,7 @@ def run_gui(start_minimized, demo=False):
 
     def fix_firewall():
         if add_firewall_rules(settings.port):
-            events.put(("log", "Asked Windows to allow CouchpadVibes through the firewall."))
+            events.put(("log", "Asked Windows to allow VibeCouchpad through the firewall."))
             root.after(4000, check_firewall)
         else:
             events.put(("log", "Firewall change was cancelled."))
@@ -850,8 +1027,12 @@ def run_gui(start_minimized, demo=False):
         except OSError as e:
             events.put(("log", f"Could not change autostart: {e}"))
 
-    tk.Checkbutton(c3, text="Start with Windows (minimized)", variable=auto_var, command=toggle_auto, bg=CARD, fg=FG,
+    tk.Checkbutton(c3, text="Start with Windows (in the system tray)" if use_tray or demo else "Start with Windows (minimized)",
+                   variable=auto_var, command=toggle_auto, bg=CARD, fg=FG,
                    selectcolor=BG, activebackground=CARD, activeforeground=FG, anchor="w").pack(anchor="w")
+    if use_tray or demo:
+        label(c3, "Minimize to tuck the window into the system tray, next to the clock. "
+                  "Closing the window stops the server.", fg=DIM, font=("Segoe UI", 9))
 
     # Log
     tk.Label(outer, text="LOG", bg=BG, fg=DIM, font=f_small_bold).pack(anchor="w")
@@ -873,7 +1054,15 @@ def run_gui(start_minimized, demo=False):
                 kind, val = events.get_nowait()
                 if kind == "log":
                     add_log(val)
+                elif kind == "tray":
+                    if val == "show":
+                        show_window()
+                    elif val == "quit":
+                        on_close()
+                        return
                 elif kind == "clients":
+                    if tray:
+                        tray.set_state(bool(val), f"{APP} · " + ("Connected: " + ", ".join(val) if val else "Waiting for a phone"))
                     if val:
                         status_label.configure(text="Connected: " + ", ".join(val), fg=GOOD)
                         if "live" in icons:
@@ -903,26 +1092,43 @@ def run_gui(start_minimized, demo=False):
             server.start()
         status_label.configure(text="Waiting for a phone...")
     except OSError as e:
-        status_label.configure(text=f"Port {settings.port} is busy. Is CouchpadVibes already running?", fg=WARN)
+        status_label.configure(text=f"Port {settings.port} is busy. Is VibeCouchpad already running?", fg=WARN)
         add_log(f"Could not open port {settings.port}: {e}")
 
     refresh_addresses()
     check_firewall()
     pump()
 
+    def show_window():
+        root.deiconify()
+        root.lift()
+        root.attributes("-topmost", True)  # come to the front even when another app has focus
+        root.after(300, lambda: root.attributes("-topmost", False))
+        root.focus_force()
+
+    def on_unmap(e):
+        # Minimize button: hide the window (and its taskbar button) and keep only the tray icon.
+        if e.widget is root and use_tray and root.state() == "iconic":
+            root.after_idle(root.withdraw)
+
     def on_close():
+        if tray:
+            tray.stop()
         server.stop()
         root.destroy()
 
+    root.bind("<Unmap>", on_unmap)
     root.protocol("WM_DELETE_WINDOW", on_close)
     if start_minimized:
-        root.iconify()
+        if use_tray:
+            root.withdraw()
+        else:
+            root.iconify()
     root.mainloop()
 
 
 def run_headless():
     settings = Settings()
-    migrate_legacy_autostart()
 
     def log(m):
         print(time.strftime("%H:%M:%S  ") + m, flush=True)
@@ -941,7 +1147,7 @@ def _single_instance():
     """Returns False if another copy is already running."""
     kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
     kernel32.CreateMutexW.restype = wintypes.HANDLE
-    h = kernel32.CreateMutexW(None, False, "Local\\CouchpadVibesServerSingleton")
+    h = kernel32.CreateMutexW(None, False, "Local\\VibeCouchpadServerSingleton")
     globals()["_mutex_handle"] = h
     return ctypes.get_last_error() != 183  # ERROR_ALREADY_EXISTS
 
@@ -961,8 +1167,9 @@ def main():
         run_gui(False, demo=True)
         return
     if not _single_instance():
-        ctypes.windll.user32.MessageBoxW(None, "CouchpadVibes Server is already running.\nLook for its window in the taskbar.",
-                                         "CouchpadVibes", 0x40)
+        if not show_running_instance():
+            ctypes.windll.user32.MessageBoxW(None, "VibeCouchpad Server is already running.\n"
+                                             "Look for it in the taskbar or the system tray.", "VibeCouchpad", 0x40)
         return
     run_gui("--minimized" in args)
 

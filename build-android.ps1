@@ -1,4 +1,4 @@
-# Builds the CouchpadVibes Everywhere Android app and puts CouchpadVibes.apk next to the server (so phones can download it)
+# Builds the VibeCouchpad Android app and puts VibeCouchpad.apk next to the server (so phones can download it)
 # and in .\dist.  Safe to run again at any time.
 #
 # On first run it downloads Java 17 and the Android SDK if they're missing, and shows Google's
@@ -8,9 +8,7 @@ $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 $root = Split-Path -Parent $MyInvocation.MyCommand.Path
 $android = Join-Path $root 'android'
-$tools = Join-Path $env:LOCALAPPDATA 'CouchpadVibes-tools'
-$oldTools = Join-Path $env:LOCALAPPDATA 'Vibekeys-tools'   # from before the rename: reuse, don't download again
-if (-not (Test-Path $tools) -and (Test-Path $oldTools)) { $tools = $oldTools }
+$tools = Join-Path $env:LOCALAPPDATA 'VibeCouchpad-tools'
 $arch = if ($env:PROCESSOR_ARCHITECTURE -eq 'ARM64') { 'aarch64' } else { 'x64' }
 New-Item -ItemType Directory -Force (Join-Path $tools 'dl') | Out-Null
 
@@ -66,7 +64,7 @@ Set-Content -Path (Join-Path $android 'local.properties') -Value "sdk.dir=$escap
 # ---------------------------------------------------------------- signing key
 Step 'Signing key'
 $ksProps = Join-Path $android 'keystore.properties'
-$ksFile = 'couchpadvibes-release.jks'
+$ksFile = 'vibecouchpad-release.jks'
 if (Test-Path $ksProps) {   # an existing key (any file name) always wins: updates must keep the same signature
     $line = Get-Content $ksProps | Where-Object { $_ -like 'storeFile=*' } | Select-Object -First 1
     if ($line) { $ksFile = $line.Substring(10) }
@@ -76,10 +74,10 @@ if (-not (Test-Path $ks) -or -not (Test-Path $ksProps)) {
     $bytes = New-Object byte[] 18
     [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($bytes)
     $pw = [Convert]::ToBase64String($bytes).Replace('+', 'A').Replace('/', 'B').Replace('=', '')
-    & keytool -genkeypair -keystore $ks -alias couchpadvibes -keyalg RSA -keysize 2048 -validity 10000 `
-        -storepass $pw -keypass $pw -dname 'CN=CouchpadVibes, O=CouchpadVibes' -storetype PKCS12
+    & keytool -genkeypair -keystore $ks -alias vibecouchpad -keyalg RSA -keysize 2048 -validity 10000 `
+        -storepass $pw -keypass $pw -dname 'CN=VibeCouchpad, O=VibeCouchpad' -storetype PKCS12
     if ($LASTEXITCODE -ne 0) { throw 'Creating the signing key failed.' }
-    Set-Content -Path $ksProps -Encoding ASCII -Value @("storeFile=$ksFile", "storePassword=$pw", "keyAlias=couchpadvibes", "keyPassword=$pw")
+    Set-Content -Path $ksProps -Encoding ASCII -Value @("storeFile=$ksFile", "storePassword=$pw", "keyAlias=vibecouchpad", "keyPassword=$pw")
     Write-Host "Created a new signing key. Back up android\$ksFile and keystore.properties."
 } else {
     Write-Host "Using existing key android\$ksFile"
@@ -98,12 +96,12 @@ $apk = Join-Path $android 'app\build\outputs\apk\release\app-release.apk'
 if (-not (Test-Path $apk)) { throw "Build finished but $apk is missing." }
 $dist = Join-Path $root 'dist'
 New-Item -ItemType Directory -Force $dist | Out-Null
-Copy-Item $apk (Join-Path $dist 'CouchpadVibes.apk') -Force
-Copy-Item $apk (Join-Path $root 'server\CouchpadVibes.apk') -Force
+Copy-Item $apk (Join-Path $dist 'VibeCouchpad.apk') -Force
+Copy-Item $apk (Join-Path $root 'server\VibeCouchpad.apk') -Force
 $size = [math]::Round((Get-Item $apk).Length / 1KB)
-Write-Host "`nBuilt CouchpadVibes.apk ($size KB)" -ForegroundColor Green
-Write-Host "  $dist\CouchpadVibes.apk"
-Write-Host "  $root\server\CouchpadVibes.apk  (served to phones by CouchpadVibes Server)"
+Write-Host "`nBuilt VibeCouchpad.apk ($size KB)" -ForegroundColor Green
+Write-Host "  $dist\VibeCouchpad.apk"
+Write-Host "  $root\server\VibeCouchpad.apk  (served to phones by VibeCouchpad Server)"
 
 # ---------------------------------------------------------------- optional USB install
 $adb = Join-Path $sdk 'platform-tools\adb.exe'
@@ -115,5 +113,5 @@ if (Test-Path $adb) {
     }
 }
 
-Write-Host "`nNext: start CouchpadVibes Server on the PC, then on the phone open the address it shows" -ForegroundColor Green
+Write-Host "`nNext: start VibeCouchpad Server on the PC, then on the phone open the address it shows" -ForegroundColor Green
 Write-Host "(http://<PC address>:47800) in the browser to download and install the app." -ForegroundColor Green

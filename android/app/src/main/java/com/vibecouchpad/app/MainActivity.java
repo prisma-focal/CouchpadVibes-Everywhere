@@ -1,4 +1,4 @@
-package com.couchpadvibes.app;
+package com.vibecouchpad.app;
 
 import android.app.Activity;
 import android.content.Context;
@@ -30,8 +30,8 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import com.couchpadvibes.app.net.Connection;
-import com.couchpadvibes.app.net.Proto;
+import com.vibecouchpad.app.net.Connection;
+import com.vibecouchpad.app.net.Proto;
 
 import java.util.ArrayList;
 import java.util.List;

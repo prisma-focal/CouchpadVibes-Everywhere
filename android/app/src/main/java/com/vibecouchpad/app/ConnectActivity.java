@@ -1,4 +1,4 @@
-package com.couchpadvibes.app;
+package com.vibecouchpad.app;
 
 import android.app.Activity;
 import android.app.AlertDialog;
@@ -19,9 +19,9 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import com.couchpadvibes.app.net.Connection;
-import com.couchpadvibes.app.net.Discovery;
-import com.couchpadvibes.app.net.Proto;
+import com.vibecouchpad.app.net.Connection;
+import com.vibecouchpad.app.net.Discovery;
+import com.vibecouchpad.app.net.Proto;
 
 import java.util.List;
 
@@ -74,7 +74,7 @@ public class ConnectActivity extends Activity {
         TextView addHead = heading("Add a PC");
         col.addView(addHead);
         TextView steps = Ui.text(this,
-                "1.  On the PC, start CouchpadVibes Server.\n" +
+                "1.  On the PC, start VibeCouchpad Server.\n" +
                 "2.  Keep the phone and the PC on the same network.\n" +
                 "3.  Pick the PC below and type the PIN it shows.", 14, Ui.DIM);
         steps.setLineSpacing(0, 1.25f);
@@ -129,7 +129,7 @@ public class ConnectActivity extends Activity {
         col.addView(connectBtn, cl);
 
         TextView help = Ui.text(this,
-                "Can't find the PC? On the PC click \"Allow through firewall\" in CouchpadVibes Server, " +
+                "Can't find the PC? On the PC click \"Allow through firewall\" in VibeCouchpad Server, " +
                 "and check that both devices are on the same network (not a guest Wi-Fi). " +
                 "You can always type the address shown in the server window.", 12, Ui.DIM);
         help.setPadding(0, Ui.dp(this, 18), 0, 0);
@@ -298,7 +298,7 @@ public class ConnectActivity extends Activity {
                     errorText.setText(pc.label() + ": " + r.detail);
                 }
             });
-        }, "couchpad-probe").start();
+        }, "vibecouchpad-probe").start();
     }
 
     // ------------------------------------------------------------------ discovery
@@ -318,14 +318,14 @@ public class ConnectActivity extends Activity {
             runOnUiThread(() -> {
                 if (!destroyed) showFound(result);
             });
-        }, "couchpad-scan").start();
+        }, "vibecouchpad-scan").start();
     }
 
     private void showFound(List<Discovery.Found> found) {
         scanning.setVisibility(View.GONE);
         foundList.removeAllViews();
         if (found == null || found.isEmpty()) {
-            foundEmpty.setText("No PC found yet. Is CouchpadVibes Server running? You can also type the address below.");
+            foundEmpty.setText("No PC found yet. Is VibeCouchpad Server running? You can also type the address below.");
             return;
         }
         foundEmpty.setVisibility(View.GONE);
@@ -372,7 +372,7 @@ public class ConnectActivity extends Activity {
             return;
         }
         if (pin.length() != 6) {
-            errorText.setText("The PIN has 6 digits. It's shown in the CouchpadVibes Server window on the PC.");
+            errorText.setText("The PIN has 6 digits. It's shown in the VibeCouchpad Server window on the PC.");
             return;
         }
         String host = raw;
@@ -405,6 +405,6 @@ public class ConnectActivity extends Activity {
                     errorText.setText(r.detail);
                 }
             });
-        }, "couchpad-probe").start();
+        }, "vibecouchpad-probe").start();
     }
 }

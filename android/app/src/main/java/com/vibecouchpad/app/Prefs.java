@@ -1,10 +1,10 @@
-package com.couchpadvibes.app;
+package com.vibecouchpad.app;
 
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.os.Build;
 
-import com.couchpadvibes.app.net.Proto;
+import com.vibecouchpad.app.net.Proto;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -44,7 +44,7 @@ final class Prefs {
 
     Prefs(Context c) {
         ctx = c.getApplicationContext();
-        sp = ctx.getSharedPreferences("couchpadvibes", Context.MODE_PRIVATE);
+        sp = ctx.getSharedPreferences("vibecouchpad", Context.MODE_PRIVATE);
     }
 
     // ------------------------------------------------------------------ current PC

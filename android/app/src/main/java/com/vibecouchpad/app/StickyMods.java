@@ -1,6 +1,6 @@
-package com.couchpadvibes.app;
+package com.vibecouchpad.app;
 
-import com.couchpadvibes.app.net.Connection;
+import com.vibecouchpad.app.net.Connection;
 
 import java.util.ArrayList;
 import java.util.HashMap;

@@ -1,4 +1,4 @@
-package com.couchpadvibes.app.net;
+package com.vibecouchpad.app.net;
 
 import java.io.BufferedOutputStream;
 import java.io.BufferedReader;
@@ -73,7 +73,7 @@ public final class Connection {
         this.pin = pin;
         this.deviceName = deviceName;
         final int gen = generation;
-        worker = new Thread(() -> run(gen), "couchpad-net");
+        worker = new Thread(() -> run(gen), "vibecouchpad-net");
         worker.setDaemon(true);
         worker.start();
     }
@@ -239,7 +239,7 @@ public final class Connection {
 
     private static Handshake handshake(Socket s, BufferedReader in, OutputStream out, String pin, String deviceName) throws IOException {
         Handshake h = new Handshake();
-        out.write("COUCHPAD 1\n".getBytes(StandardCharsets.UTF_8));
+        out.write("VIBECOUCHPAD 1\n".getBytes(StandardCharsets.UTF_8));
         out.flush();
         String ch = in.readLine();
         if (ch == null) throw new IOException("The PC closed the connection");
@@ -248,7 +248,7 @@ public final class Connection {
             h.detail = "Too many wrong PINs. Wait 5 minutes and try again.";
             return h;
         }
-        if (!ch.startsWith("CHALLENGE ")) throw new IOException("That address isn't a CouchpadVibes server");
+        if (!ch.startsWith("CHALLENGE ")) throw new IOException("That address isn't a VibeCouchpad server");
         String nonce = ch.substring("CHALLENGE ".length()).trim();
         String auth = "AUTH " + Proto.hmacHex(pin, nonce) + " " + Proto.b64(deviceName) + "\n";
         out.write(auth.getBytes(StandardCharsets.UTF_8));
@@ -306,7 +306,7 @@ public final class Connection {
                 clearPending();
                 setState(gen, State.CONNECTED, h.detail);
                 attempt = 0;
-                Thread reader = new Thread(() -> readLoop(in, s), "couchpad-read");
+                Thread reader = new Thread(() -> readLoop(in, s), "vibecouchpad-read");
                 reader.setDaemon(true);
                 reader.start();
                 writeLoop(out, s, gen);
@@ -374,7 +374,7 @@ public final class Connection {
     static String friendly(IOException e) {
         if (e instanceof UnknownHostException) return "Unknown address. Check the PC's IP.";
         if (e instanceof NoRouteToHostException) return "Can't reach the PC. Are both on the same Wi-Fi?";
-        if (e instanceof ConnectException) return "PC refused the connection. Is CouchpadVibes Server running?";
+        if (e instanceof ConnectException) return "PC refused the connection. Is VibeCouchpad Server running?";
         if (e instanceof SocketTimeoutException) return "PC didn't answer. Same Wi-Fi? Firewall allowed on the PC?";
         String m = e.getMessage();
         return m == null || m.isEmpty() ? "Connection problem" : m;

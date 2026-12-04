@@ -3,7 +3,7 @@ Builds the README images in docs/images from raw screenshots.
 
     1. Phone screens:  gradlew :app:testDebugUnitTest --tests "*ScreenshotsTest*"   (writes android/app/build/screenshots)
        The renderer needs Linux, macOS or Windows x64 (Robolectric native graphics).
-    2. Server window:  python server/CouchpadVibesServer.pyw --demo, capture it as android/app/build/screenshots/server.png
+    2. Server window:  python server/VibeCouchpadServer.pyw --demo, capture it as android/app/build/screenshots/server.png
     3. python tools/make_readme_images.py      (needs Pillow; uses Windows' Segoe UI fonts)
 """
 import importlib.machinery
@@ -101,7 +101,7 @@ def save(img, name, width=None):
 def logo(size):
     import importlib.util
     import io
-    loader = importlib.machinery.SourceFileLoader("cpv_server", os.path.join(ROOT, "server", "CouchpadVibesServer.pyw"))
+    loader = importlib.machinery.SourceFileLoader("cpv_server", os.path.join(ROOT, "server", "VibeCouchpadServer.pyw"))
     spec = importlib.util.spec_from_loader("cpv_server", loader)
     mod = importlib.util.module_from_spec(spec)
     loader.exec_module(mod)
@@ -118,17 +118,17 @@ def hero(touchpad, keyboard):
     img.alpha_composite(glow.filter(ImageFilter.GaussianBlur(160)))
     d = ImageDraw.Draw(img)
 
-    lg = logo(120)
-    img.alpha_composite(lg, (110, 110))
-    title = font("segoeuib.ttf", 112)
-    d.text((104, 255), "CouchpadVibes", font=title, fill=FG)
-    d.text((104, 380), "Everywhere", font=title, fill=ACCENT)
+    lg = logo(128)
+    img.alpha_composite(lg, (110, 150))
+    title = font("segoeuib.ttf", 128)
+    d.text((102, 300), "Vibe", font=title, fill=ACCENT)
+    d.text((102 + d.textlength("Vibe", font=title), 300), "Couchpad", font=title, fill=FG)
     sub = font("segoeui.ttf", 38)
-    d.text((112, 548), "Your Android phone becomes a keyboard and", font=sub, fill=DIM)
-    d.text((112, 598), "touchpad for your Windows PC, over Wi-Fi.", font=sub, fill=DIM)
+    d.text((112, 488), "Your Android phone becomes a keyboard and", font=sub, fill=DIM)
+    d.text((112, 538), "touchpad for your Windows PC, over Wi-Fi.", font=sub, fill=DIM)
 
     pill_font = font("seguisb.ttf", 26)
-    x, y = 112, 700
+    x, y = 112, 650
     for label in ("Touchpad gestures", "Full PC keyboard", "Free & open source"):
         w = d.textlength(label, font=pill_font) + 48
         d.rounded_rectangle((x, y, x + w, y + 58), 29, fill=(36, 33, 48), outline=(64, 58, 86), width=2)

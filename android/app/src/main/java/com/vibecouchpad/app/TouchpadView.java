@@ -1,4 +1,4 @@
-package com.couchpadvibes.app;
+package com.vibecouchpad.app;
 
 import android.content.Context;
 import android.graphics.Canvas;
@@ -9,8 +9,8 @@ import android.view.HapticFeedbackConstants;
 import android.view.MotionEvent;
 import android.view.View;
 
-import com.couchpadvibes.app.net.Connection;
-import com.couchpadvibes.app.net.Proto;
+import com.vibecouchpad.app.net.Connection;
+import com.vibecouchpad.app.net.Proto;
 
 /**
  * Laptop-style touchpad.

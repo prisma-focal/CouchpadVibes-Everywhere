@@ -1,4 +1,4 @@
-package com.couchpadvibes.app;
+package com.vibecouchpad.app;
 
 import android.app.Activity;
 import android.content.Context;
@@ -9,7 +9,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.EditText;
 
-import com.couchpadvibes.app.net.Connection;
+import com.vibecouchpad.app.net.Connection;
 
 import org.junit.Before;
 import org.junit.Test;
@@ -51,7 +51,7 @@ public class ScreenshotsTest {
         Prefs.SavedPc pc = prefs.find(HOST, 47800);
         prefs.rename(pc, "Living room PC");
         // Current PC without a PIN: the activity won't try to connect, the test fakes "connected".
-        ctx.getSharedPreferences("couchpadvibes", Context.MODE_PRIVATE).edit()
+        ctx.getSharedPreferences("vibecouchpad", Context.MODE_PRIVATE).edit()
                 .putString("host", HOST).putInt("port", 47800).putString("pin", "").commit();
     }
 
@@ -85,7 +85,7 @@ public class ScreenshotsTest {
 
     private void shoot(Class<? extends Activity> cls, String name, boolean connected) throws Exception {
         if (!connected) { // screens that never connect can show the saved PIN state
-            RuntimeEnvironment.getApplication().getSharedPreferences("couchpadvibes", Context.MODE_PRIVATE)
+            RuntimeEnvironment.getApplication().getSharedPreferences("vibecouchpad", Context.MODE_PRIVATE)
                     .edit().putString("pin", "428913").commit();
         }
         ActivityController<? extends Activity> c = Robolectric.buildActivity(cls).setup();

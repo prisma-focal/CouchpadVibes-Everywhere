@@ -1,4 +1,4 @@
-# CouchpadVibes Everywhere: full guide
+# VibeCouchpad: full guide
 
 [← Back to the README](../README.md)
 
@@ -18,7 +18,7 @@ Turn an Android phone into a **wireless keyboard and touchpad for a Windows PC**
 - If the connection drops, the PC releases every key and button it was holding, so nothing stays stuck.
 
 ```
- Android app  ──Wi-Fi──►  CouchpadVibes Server (Windows)  ──SendInput──►  mouse + keyboard
+ Android app  ──Wi-Fi──►  VibeCouchpad Server (Windows)  ──SendInput──►  mouse + keyboard
    TCP 47800 (commands)   UDP 47801 (auto-discovery)
 ```
 
@@ -30,16 +30,19 @@ Easiest: paste this in PowerShell. It installs (or updates) the server with shor
 and offers to install Python if it's missing:
 
 ```powershell
-irm https://github.com/prisma-focal/CouchpadVibes-Everywhere/releases/latest/download/install.ps1 | iex
+irm https://github.com/prisma-focal/VibeCouchpad/releases/latest/download/install.ps1 | iex
 ```
 
-Or double-click **`server\CouchpadVibesServer.pyw`**. It needs Python 3.8+ (from python.org) and nothing else.
-Uninstall the installed version from **Settings → Apps → CouchpadVibes Everywhere** (your PIN is kept in
-`%APPDATA%\CouchpadVibes`).
+Or double-click **`server\VibeCouchpadServer.pyw`**. It needs Python 3.8+ (from python.org) and nothing else.
+Uninstall the installed version from **Settings → Apps → VibeCouchpad** (your PIN is kept in
+`%APPDATA%\VibeCouchpad`).
 
 The window shows the **PIN**, the PC's address and the connection status.
 Click **Allow through firewall** once (Windows asks for admin approval) so the phone can reach it.
-Tick **Start with Windows** if you want it always available.
+Tick **Start with Windows** if you want it always available (it starts hidden in the system tray).
+Minimizing the window hides it in the system tray, next to the clock: click the tray icon to open it again,
+or right-click it for *Open* and *Quit*. Closing the window stops the server. Starting the server again while
+it's already running just brings up its window.
 
 ### 2. Build the Android app (once)
 
@@ -48,7 +51,7 @@ powershell -ExecutionPolicy Bypass -File .\build-android.ps1
 ```
 
 The first run downloads Java 17 and the Android SDK if they're missing and shows **Google's Android
-SDK license, which you have to accept (type `y`)**. It then builds `dist\CouchpadVibes.apk` and copies it
+SDK license, which you have to accept (type `y`)**. It then builds `dist\VibeCouchpad.apk` and copies it
 next to the server. If a phone with USB debugging is plugged in, it installs the app on it.
 
 You can also open the `android` folder in Android Studio and press Run.
@@ -58,7 +61,7 @@ You can also open the `android` folder in Android Studio and press Run.
 1. With the server running, open **`http://<PC address>:47800`** in the phone's browser (the server
    window shows the exact link) and tap **Download the Android app**. Open the file. If asked,
    allow installing apps from your browser.
-2. Open **CouchpadVibes**. Your PC shows up under *PCs on this Wi-Fi*. Tap it and type the PIN.
+2. Open **VibeCouchpad**. Your PC shows up under *PCs on this Wi-Fi*. Tap it and type the PIN.
 
 ## Using it
 
@@ -111,10 +114,10 @@ only serves the app download page otherwise.
 ## Project layout
 
 ```
-server/CouchpadVibesServer.pyw  Windows server (Python standard library only: sockets, ctypes SendInput, tkinter)
+server/VibeCouchpadServer.pyw  Windows server (Python standard library only: sockets, ctypes SendInput, tkinter)
 server/test_client.py           End-to-end test that acts as the phone (run with the server running)
 android/                        Android app (Java, no third-party libraries, minSdk 26 / Android 8+)
-  app/src/main/java/com/couchpadvibes/app/net/   Protocol, connection, discovery (plain Java)
+  app/src/main/java/com/vibecouchpad/app/net/   Protocol, connection, discovery (plain Java)
   app/src/test/.../ScreenshotsTest.java          Renders the app screens to PNG (for the README)
   jvmtest/JvmProtoTest.java                      Runs the app's networking code on a PC against the live server
 build-android.ps1               One-command APK build

@@ -1,19 +1,16 @@
-# CouchpadVibes wire protocol (v1)
+# VibeCouchpad wire protocol (v1)
 
 Everything is UTF-8 text, one command per line, `\n` terminated.
 
 ## Discovery (UDP, port 47801)
 
-Phone broadcasts:   `COUCHPAD_DISCOVER 1`
-PC replies unicast: `COUCHPAD_SERVER 1 <tcpPort> <base64(pcName)>`
-
-(The project used to be called Vibekeys. The server still answers `VIBEKEYS_DISCOVER` and
-`VIBEKEYS 1` from app builds made before the rename, replying with the matching old words.)
+Phone broadcasts:   `VIBECOUCHPAD_DISCOVER 1`
+PC replies unicast: `VIBECOUCHPAD_SERVER 1 <tcpPort> <base64(pcName)>`
 
 ## Session (TCP, port 47800)
 
 ```
-phone -> COUCHPAD 1
+phone -> VIBECOUCHPAD 1
 pc    -> CHALLENGE <nonceHex>
 phone -> AUTH <hex(HMAC-SHA256(key=PIN, msg=nonceHex))> <base64(deviceName)>
 pc    -> OK <base64(pcName)>        | ERR pin | ERR locked
@@ -23,7 +20,7 @@ The PIN itself never travels over the network. After 8 wrong PINs from one
 address, that address is locked out for 5 minutes.
 
 If the first line on the TCP port is an HTTP request (`GET ...`), the server
-answers with a small web page that lets the phone download `CouchpadVibes.apk`.
+answers with a small web page that lets the phone download `VibeCouchpad.apk`.
 
 ## Commands (phone -> PC, after OK)
 

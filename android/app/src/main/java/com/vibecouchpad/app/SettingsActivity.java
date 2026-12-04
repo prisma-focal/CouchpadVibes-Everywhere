@@ -1,4 +1,4 @@
-package com.couchpadvibes.app;
+package com.vibecouchpad.app;
 
 import android.app.Activity;
 import android.os.Build;
@@ -51,7 +51,7 @@ public class SettingsActivity extends Activity {
 
         section("General");
         toggle("Vibrate on taps", null, "haptics", prefs.haptics());
-        toggle("Keep screen on", "While CouchpadVibes is open", "keepScreenOn", prefs.keepScreenOn());
+        toggle("Keep screen on", "While VibeCouchpad is open", "keepScreenOn", prefs.keepScreenOn());
 
         section("PC");
         TextView pc = Ui.text(this, prefs.hasServer()
@@ -82,7 +82,7 @@ public class SettingsActivity extends Activity {
         g.setLineSpacing(0, 1.3f);
         col.addView(g);
 
-        TextView ver = Ui.text(this, "CouchpadVibes Everywhere " + BuildConfig.VERSION_NAME, 12, 0xFF6E6985);
+        TextView ver = Ui.text(this, "VibeCouchpad " + BuildConfig.VERSION_NAME, 12, 0xFF6E6985);
         ver.setPadding(0, Ui.dp(this, 24), 0, 0);
         col.addView(ver);
 

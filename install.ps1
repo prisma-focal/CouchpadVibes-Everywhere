@@ -1,14 +1,14 @@
-# CouchpadVibes Everywhere - Windows server installer
+# VibeCouchpad - Windows server installer
 #
 # Install or update with one line in PowerShell:
-#   irm https://github.com/prisma-focal/CouchpadVibes-Everywhere/releases/latest/download/install.ps1 | iex
+#   irm https://github.com/prisma-focal/VibeCouchpad/releases/latest/download/install.ps1 | iex
 #
 # What it does (no admin rights needed):
 #   - checks for Python 3.8+ (offers to install it with winget if it's missing)
-#   - puts the server and the Android app in %LOCALAPPDATA%\Programs\CouchpadVibes
+#   - puts the server and the Android app in %LOCALAPPDATA%\Programs\VibeCouchpad
 #   - adds Start menu and desktop shortcuts, and an entry in Settings > Apps to uninstall it
 #   - starts the server
-# Your PIN is kept in %APPDATA%\CouchpadVibes and survives updates.
+# Your PIN is kept in %APPDATA%\VibeCouchpad and survives updates.
 #
 # Testing from a checkout:  powershell -ExecutionPolicy Bypass -File .\install.ps1 -From .
 param([string]$From = '')
@@ -17,12 +17,12 @@ $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
 
-$AppName = 'CouchpadVibes Everywhere'
-$Version = '1.2'
-$Release = 'https://github.com/prisma-focal/CouchpadVibes-Everywhere/releases/latest/download'
-$Dir = Join-Path $env:LOCALAPPDATA 'Programs\CouchpadVibes'
-$Server = Join-Path $Dir 'CouchpadVibesServer.pyw'
-$UninstallKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\CouchpadVibes'
+$AppName = 'VibeCouchpad'
+$Version = '1.3'
+$Release = 'https://github.com/prisma-focal/VibeCouchpad/releases/latest/download'
+$Dir = Join-Path $env:LOCALAPPDATA 'Programs\VibeCouchpad'
+$Server = Join-Path $Dir 'VibeCouchpadServer.pyw'
+$UninstallKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\VibeCouchpad'
 
 function Say($msg) { Write-Host "  $msg" }
 function Step($msg) { Write-Host "`n> $msg" -ForegroundColor Cyan }
@@ -75,7 +75,7 @@ Say "Using $pythonw"
 Step "Installing to $Dir"
 # Stop a running server so the new version starts cleanly.
 Get-CimInstance Win32_Process -Filter "Name like 'python%'" -ErrorAction SilentlyContinue |
-    Where-Object { $_.CommandLine -like '*CouchpadVibesServer.pyw*' } |
+    Where-Object { $_.CommandLine -like '*VibeCouchpadServer.pyw*' } |
     ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue; Say 'Stopped the running server.' }
 New-Item -ItemType Directory -Force $Dir | Out-Null
 
@@ -96,29 +96,29 @@ function Get-AppFile($name, $required) {
         Say "$name skipped (phones can still get the app from the GitHub Releases page)"
     }
 }
-Get-AppFile 'CouchpadVibesServer.pyw' $true
-Get-AppFile 'CouchpadVibes.apk' $false   # served to phones at http://<PC address>:47800
+Get-AppFile 'VibeCouchpadServer.pyw' $true
+Get-AppFile 'VibeCouchpad.apk' $false   # served to phones at http://<PC address>:47800
 
-$ico = Join-Path $Dir 'CouchpadVibes.ico'
+$ico = Join-Path $Dir 'VibeCouchpad.ico'
 Start-Process -FilePath $pythonw -ArgumentList "`"$Server`" --write-ico `"$ico`"" -Wait
 
 # ------------------------------------------------------------------ uninstaller
 $uninstall = Join-Path $Dir 'uninstall.ps1'
 Set-Content -Path $uninstall -Encoding ASCII -Value @'
-# Removes CouchpadVibes Everywhere (server). Your PIN in %APPDATA%\CouchpadVibes is left in place.
+# Removes VibeCouchpad (server). Your PIN in %APPDATA%\VibeCouchpad is left in place.
 $ErrorActionPreference = 'SilentlyContinue'
-$Dir = Join-Path $env:LOCALAPPDATA 'Programs\CouchpadVibes'
+$Dir = Join-Path $env:LOCALAPPDATA 'Programs\VibeCouchpad'
 Get-CimInstance Win32_Process -Filter "Name like 'python%'" |
     Where-Object { $_.CommandLine -like "*$Dir*" } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force }
 $run = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
-$val = (Get-ItemProperty $run -Name CouchpadVibes).CouchpadVibes
-if ($val -like "*$Dir*") { Remove-ItemProperty $run -Name CouchpadVibes }
-Remove-Item (Join-Path ([Environment]::GetFolderPath('Programs')) 'CouchpadVibes Everywhere.lnk') -Force
-Remove-Item (Join-Path ([Environment]::GetFolderPath('Desktop')) 'CouchpadVibes Everywhere.lnk') -Force
-Remove-Item 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\CouchpadVibes' -Recurse -Force
+$val = (Get-ItemProperty $run -Name VibeCouchpad).VibeCouchpad
+if ($val -like "*$Dir*") { Remove-ItemProperty $run -Name VibeCouchpad }
+Remove-Item (Join-Path ([Environment]::GetFolderPath('Programs')) 'VibeCouchpad.lnk') -Force
+Remove-Item (Join-Path ([Environment]::GetFolderPath('Desktop')) 'VibeCouchpad.lnk') -Force
+Remove-Item 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\VibeCouchpad' -Recurse -Force
 Set-Location $env:TEMP
 Remove-Item $Dir -Recurse -Force
-Write-Host 'CouchpadVibes Everywhere was removed.'
+Write-Host 'VibeCouchpad was removed.'
 '@
 
 # ------------------------------------------------------------------ shortcuts + Apps entry
@@ -139,10 +139,10 @@ New-Item -Path $UninstallKey -Force | Out-Null
 $props = @{
     DisplayName     = $AppName
     DisplayVersion  = $Version
-    Publisher       = 'CouchpadVibes'
+    Publisher       = 'VibeCouchpad'
     DisplayIcon     = $ico
     InstallLocation = $Dir
-    URLInfoAbout    = 'https://github.com/prisma-focal/CouchpadVibes-Everywhere'
+    URLInfoAbout    = 'https://github.com/prisma-focal/VibeCouchpad'
     UninstallString = "powershell.exe -NoProfile -ExecutionPolicy Bypass -File `"$uninstall`""
 }
 foreach ($k in $props.Keys) { Set-ItemProperty -Path $UninstallKey -Name $k -Value $props[$k] }
@@ -154,5 +154,5 @@ Say 'Listed in Settings > Apps (uninstall it from there).'
 Step 'Starting the server'
 Start-Process -FilePath $pythonw -ArgumentList "`"$Server`"" -WorkingDirectory $Dir
 Write-Host "`n  Done! The server window shows the PIN." -ForegroundColor Green
-Write-Host '  Next: click "Allow through firewall" once, then open the CouchpadVibes app on your phone.'
+Write-Host '  Next: click "Allow through firewall" once, then open the VibeCouchpad app on your phone.'
 Write-Host '  Tick "Start with Windows" in the server window to have it always ready.'
